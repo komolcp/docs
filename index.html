@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ blob:; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b2a5e">
+<title>แฟ้มเอกสาร</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--desk:#e8ecf4;--paper:#fff;--ink:#16204a;--soft:#56608a;--rule:#d3d9e8;--pen:#2347b5;--pen-d:#1b2a5e;
+--pink:#f8d3de;--yellow:#fbeaa0;--green:#cfe6d6;--c-loan:#c2487a;--c-receipt:#a8780f;--bad:#a3202e;--bad-bg:#fde6e6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",Thonburi,"Leelawadee UI",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid #7f9bff;outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--soft)}.small{font-size:14px}
+header{background:var(--pen-d);color:#fff;padding:max(12px,env(safe-area-inset-top)) 16px 0}
+.bar{max-width:1120px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar h1{font-size:21px;font-weight:700;margin-right:auto}
+.bar button{background:none;border:0;color:#d5dcf7;padding:8px;min-height:44px}
+nav{max-width:1120px;margin:6px auto 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{color:#d5dcf7;text-decoration:none;padding:10px 16px;border-radius:9px 9px 0 0;white-space:nowrap;font-weight:500}
+nav a[aria-current]{background:var(--desk);color:var(--ink);font-weight:600}
+nav b{background:var(--pink);color:var(--ink);border-radius:9px;padding:0 7px;font-size:13px;margin-left:4px}
+main{max-width:1120px;margin:auto;padding:22px 16px 110px}
+.demo{background:var(--yellow);text-align:center;padding:7px 14px;font-size:14px}
+.btn{border:1px solid #b5bfda;background:var(--paper);border-radius:8px;padding:9px 16px;min-height:44px;font-weight:500}
+.btn.go{background:var(--pen);border-color:var(--pen);color:#fff;font-weight:600}
+.btn.del{color:var(--bad);border-color:#dba9ae}
+.btn:disabled{opacity:.55;cursor:default}
+.fab{position:fixed;right:max(16px,calc(50vw - 544px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;border:0;background:var(--pen);color:#fff;font-weight:600;font-size:17px;padding:14px 24px;border-radius:30px;box-shadow:0 5px 16px #16204a55}
+.cols{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}
+.sheet{background:var(--paper);padding:20px;border-radius:3px}
+.sheet h2{font-size:18px;font-weight:600;margin-bottom:4px}
+/* สำเนาใบเสร็จ: กระดาษสีมีรอยฉีก */
+.copies{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:26px}
+.copy{border:0;text-align:left;padding:16px 18px 26px;background:var(--p);-webkit-clip-path:var(--tear);clip-path:var(--tear);
+--tear:polygon(0 0,100% 0,100% calc(100% - 9px),95% 100%,90% calc(100% - 9px),85% 100%,80% calc(100% - 9px),75% 100%,70% calc(100% - 9px),65% 100%,60% calc(100% - 9px),55% 100%,50% calc(100% - 9px),45% 100%,40% calc(100% - 9px),35% 100%,30% calc(100% - 9px),25% 100%,20% calc(100% - 9px),15% 100%,10% calc(100% - 9px),5% 100%,0 calc(100% - 9px))}
+.copy strong{display:block;font-size:26px;line-height:1.3;font-weight:700}
+.loan{--p:var(--pink)}.receipt{--p:var(--yellow)}.other{--p:var(--green)}
+.legend{display:flex;gap:18px;font-size:14px;margin:6px 0 10px;color:var(--soft)}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+svg text{fill:var(--soft);font-size:12px;font-family:inherit}
+.tip{position:fixed;background:var(--ink);color:#fff;padding:8px 12px;border-radius:6px;font-size:14px;pointer-events:none;z-index:9;max-width:240px}
+.rank{list-style:none;margin:10px 0 0;padding:0}
+.rank button{width:100%;display:flex;justify-content:space-between;gap:12px;background:none;border:0;border-bottom:1px solid var(--rule);padding:10px 0;text-align:left;min-height:44px}
+/* แท็บปีแบบแฟ้ม */
+.years{display:flex;gap:4px;overflow-x:auto;padding:4px 4px 0;scrollbar-width:thin}
+.years button{border:0;background:#cfd7ea;padding:9px 16px 8px;border-radius:9px 9px 0 0;min-height:44px;white-space:nowrap}
+.years button[aria-pressed=true]{background:var(--paper);font-weight:600}
+.tools{background:var(--paper);padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--rule)}
+.tools input[type=search]{flex:1 1 240px}
+input,select,textarea{border:1px solid #b5bfda;border-radius:7px;background:#fff;padding:9px 11px;min-height:44px;width:100%;min-width:0}
+.tools select{width:auto;flex:0 1 190px}
+.sumline{background:var(--paper);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px}
+.sumline .r{margin-left:auto;display:flex;gap:8px}
+.list{background:var(--paper)}
+.month{display:flex;justify-content:space-between;padding:16px 16px 6px;font-weight:600;border-bottom:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:46px 1fr auto;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--rule);background:none;padding:9px 16px;text-align:left}
+.row:hover{background:#f3f6fd}
+.th{width:46px;height:54px;background:var(--p);display:grid;place-items:center;overflow:hidden;font-size:12px;line-height:1.2;text-align:center;border-radius:2px}
+.th img{width:100%;height:100%;object-fit:cover;display:block;border-bottom:4px solid var(--p)}
+.row .t{min-width:0}.row .t>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t b{font-weight:600}
+.row .a{text-align:right;font-weight:600}
+.empty{padding:40px 20px;text-align:center;background:var(--paper)}
+.more{display:block;margin:0 auto;padding:16px}
+.accts{display:grid;gap:20px}
+.acct{display:grid;grid-template-columns:1fr 1.3fr;gap:24px;border-left:10px solid var(--pink)}
+.acct .big{font-size:28px;font-weight:700;line-height:1.3}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;color:var(--soft);text-align:right}th,td{padding:6px 0 6px 12px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.issue{margin-bottom:26px}.issue h2{font-size:18px;font-weight:600}.issue p{margin-bottom:10px}
+dialog{border:0;padding:0;width:min(760px,100%);max-width:100%;max-height:94vh;color:inherit;border-radius:4px;background:var(--paper)}
+dialog::backdrop{background:#16204a99}
+.dh{position:sticky;top:0;z-index:2;background:var(--p,var(--paper));padding:14px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.dh h2{font-size:19px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.x{border:0;background:none;min-width:44px;min-height:44px;font-size:15px}
+.db{padding:18px}
+.view{background:#eef1f8;min-height:120px;display:grid;place-items:center;overflow:auto;max-height:62vh;padding:8px;text-align:center}
+.view img{max-width:100%;max-height:58vh;cursor:zoom-in}.view.z{display:block}.view.z img{max-width:none;max-height:none;cursor:zoom-out}
+dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 18px;margin:18px 0}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.f{display:block;margin-bottom:14px}.f>span{display:block;font-weight:500;margin-bottom:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.date{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;border:0;padding:0}
+.kinds label{background:var(--p);padding:11px 8px;text-align:center;border:2px solid transparent;cursor:pointer;border-radius:3px}
+.kinds input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.kinds input:checked+span{font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.kinds label:focus-within{border-color:var(--pen)}
+.inl{display:flex;gap:8px}.inl .btn{white-space:nowrap}
+.err{background:var(--bad-bg);color:var(--bad);padding:11px 14px;border-radius:6px;margin:12px 0;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:#fff;padding:11px 20px;border-radius:7px;z-index:20;max-width:90vw}
+.gate{max-width:520px;margin:7vh auto;background:var(--paper);padding:32px 28px;border-top:12px solid var(--yellow);box-shadow:0 -12px 0 var(--pink)}
+.gate h2{font-size:25px;margin-bottom:8px}.gate .btn{width:100%;margin-top:12px}.gate .f{margin-top:16px}
+@media(max-width:760px){.cols,.acct{grid-template-columns:1fr}.copies{grid-template-columns:1fr 1fr}.copies .other{grid-column:1/-1}.copy{padding:13px 14px 22px}.copy strong{font-size:21px}.sheet{padding:16px}main{padding:16px 10px 110px}
+.tools select{flex:1 1 40%}dialog{width:100%;max-height:100%;height:100%;border-radius:0;margin:0}dialog.sm{height:auto;margin:auto;width:92%}nav a{padding:10px 12px}}
+@media print{header,.years,.tools,.fab,.sumline .r,.demo,.more,dialog{display:none!important}body{background:#fff}main{padding:0}.row{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<dialog id="auth" class="sm"></dialog>
+<script src="config.js"></script>
+<script>
+'use strict';
+(() => {
+/* ───── โครงสร้างชีต (อ้างตามชื่อหัวคอลัมน์) ───── */
+const KIND = {
+  receipt:{name:'ใบเสร็จ',sheet:'ใบเสร็จ',who:'ร้าน',amount:'จำนวนเงิน',detail:'รายละเอียด'},
+  loan:{name:'สินเชื่อ',sheet:'เอกสารใบเสร็จ',who:'ประเภทเอกสาร',amount:'เงินที่ชำระรวม'},
+  other:{name:'เอกสารอื่น',sheet:'เอกสารอื่นๆ',who:'หน่วยงาน',amount:'จำนวนเงิน',detail:'รายการ',detail2:'รายละเอียด'}
+};
+const L={bal:'เงินต้นคงเหลือ (ก่อนชำระ)',prin:'ยอดผ่อนชำระ',int:'ดอกเบี้ยที่ต้องจ่าย',pen:'ดอกเบี้ยผิดนัด'};
+const DATE='วันที่',IMG='เอกสารแนบ',PDF='เอกสาร PDF',NOTE='หมายเหตุ',GEO='ตำแหน่ง';
+const M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const SCOPE='https://www.googleapis.com/auth/drive';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const C=window.CONFIG||{};
+const cfg={cid:(C.CLIENT_ID||store.get('famCid')||'').trim(),sid:(C.SHEET_ID||store.get('famSid')||'').trim()};
+let demo=false, recs=[], meta={}, files=new Map(), folders={}, loadedAt=0, filesReady=false, filesErr='';
+const flt={year:'all',kind:'all',who:'',att:'',q:'',n:100};
+
+/* ───── ตัวเลขและวันที่ (ชีตเก็บปีเป็น พ.ศ. ตรงๆ) ───── */
+const num=v=>typeof v==='number'?v:(v===''||v==null?null:(x=>isFinite(x)?x:null)(parseFloat(String(v).replace(/[฿,\s]/g,''))));
+const baht=n=>n==null?'':'฿'+n.toLocaleString('en-US',Number.isInteger(n)?{}:{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=(a,f)=>Math.round(a.reduce((t,x)=>t+(f(x)||0),0)*100)/100;
+const be=o=>{if(o.y<2400)o.y+=543;o.k=o.y*10000+o.m*100+o.d;return o};
+function toDate(v){
+  if(typeof v==='number'){if(v<1)return null;const d=new Date(Math.round((v-25569)*864e5));return be({y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate()})}
+  const x=/^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(v||'');return x?be({d:+x[1],m:+x[2],y:+x[3]}):null}
+const dstr=d=>d?`${d.d} ${MS[d.m-1]} ${d.y}`:'ไม่มีวันที่';
+const today=()=>{const d=new Date();return be({y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()})};
+const realDate=(y,m,d)=>{const x=new Date(Date.UTC(y-543,m-1,d));return x.getUTCMonth()===m-1&&x.getUTCDate()===d};
+// 29 ก.พ. บางปีเก็บเป็นวันที่ พ.ศ. ไม่ได้ จึงเก็บเป็นข้อความเหมือนแถวเดิมในชีต
+function dateCell(o){const t=Date.UTC(o.y,o.m-1,o.d),x=new Date(t);
+  return x.getUTCDate()===o.d?{userEnteredValue:{numberValue:t/864e5+25569},userEnteredFormat:{numberFormat:{type:'DATE',pattern:'d/m/yyyy'}}}
+  :{userEnteredValue:{stringValue:`${String(o.d).padStart(2,'0')}/${String(o.m).padStart(2,'0')}/${o.y}`}}}
+
+/* ───── ลงชื่อเข้าใช้ Google ───── */
+let tk=null,tc=null,gis=null,waiting=null;
+try{tk=JSON.parse(sessionStorage.getItem('famTk'))}catch(e){}
+const alive=()=>tk&&tk.exp>Date.now()+30000;
+function setTk(t){tk=t;try{t?sessionStorage.setItem('famTk',JSON.stringify(t)):sessionStorage.removeItem('famTk')}catch(e){}}
+const loadGis=()=>gis||(gis=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';
+  s.onload=ok;s.onerror=()=>{gis=null;s.remove();no(new Error('โหลดหน้าลงชื่อเข้าใช้ของ Google ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'))};document.head.append(s)}));
+async function signIn(){
+  if(!window.google?.accounts?.oauth2)await loadGis();
+  return new Promise((ok,no)=>{
+    tc=google.accounts.oauth2.initTokenClient({client_id:cfg.cid,scope:SCOPE,
+      callback:r=>{if(r.error)return no(new Error('Google ไม่อนุญาต: '+(r.error_description||r.error)));
+        if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return no(new Error('ยังไม่ได้ติ๊กอนุญาตให้เข้าถึง Google Drive ลองใหม่แล้วติ๊กช่องนั้น'));
+        setTk({t:r.access_token,exp:Date.now()+r.expires_in*1000});ok()},
+      error_callback:e=>no(new Error(e.type==='popup_failed_to_open'?'เบราว์เซอร์บล็อกหน้าต่างของ Google อนุญาตป๊อปอัปแล้วลองใหม่':'หน้าต่างลงชื่อเข้าใช้ถูกปิดก่อนเสร็จ'))});
+    tc.requestAccessToken({prompt:''})})}
+function needToken(){
+  if(alive())return Promise.resolve();
+  if(waiting)return waiting;
+  loadGis().catch(()=>{});
+  return waiting=new Promise((ok,no)=>{const d=$('#auth');
+    d.innerHTML=`<div class="db"><h2>เชื่อมต่อ Google อีกครั้ง</h2><p>Google ให้สิทธิ์ครั้งละประมาณ 1 ชั่วโมง ข้อมูลที่กรอกค้างไว้ยังอยู่</p><div class="err" hidden></div><div class="acts"><button class="btn go">เชื่อมต่อ</button><button class="btn" value="no">ยกเลิก</button></div></div>`;
+    const end=f=>{waiting=null;d.oncancel=null;d.close();f()};
+    $('.go',d).onclick=async()=>{try{await signIn();end(ok)}catch(e){const x=$('.err',d);x.hidden=false;x.textContent=e.message}};
+    const no_=()=>end(()=>no(new Error('ยังไม่ได้เชื่อมต่อ Google')));
+    $('[value=no]',d).onclick=no_;d.oncancel=e=>{e.preventDefault();no_()};d.showModal()})}
+async function api(url,o={},again){
+  await needToken();
+  let r;try{r=await fetch(url,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tk.t}})}catch(e){throw new Error('ติดต่อ Google ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}
+  if(r.status===401&&!again){setTk(null);return api(url,o,true)}
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
+    if(/has not been used|is disabled/i.test(m))throw new Error('ยังไม่ได้เปิดใช้ '+(/sheets/i.test(m)?'Google Sheets API':'Google Drive API')+' ในโครงการ Google Cloud');
+    throw new Error(r.status===403?'บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้ ('+m+')':r.status===404?'ไม่พบชีตหรือไฟล์นี้ในบัญชีที่ลงชื่อเข้าใช้':r.status===429?'เรียก Google ถี่เกินไป รอสักครู่แล้วลองใหม่':'Google ตอบกลับว่า: '+(m||r.status))}
+  return r}
+const jget=async(u,o)=>(await api(u,o)).json();
+const SH=()=>'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(cfg.sid);
+const DR='https://www.googleapis.com/drive/v3/files';
+
+/* ───── อ่านข้อมูล ───── */
+const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
+function build(kind,rows){
+  const k=KIND[kind],head=(rows[0]||[]).map(clean),out=[];
+  for(const h of [k.who,DATE,k.amount,IMG])if(!head.includes(h))throw new Error(`ชีต “${k.sheet}” ไม่มีหัวคอลัมน์ “${h}”`);
+  meta[kind]={...meta[kind],head};
+  rows.slice(1).forEach((raw,i)=>{if(!raw.some(v=>v!==''&&v!=null&&v!==0))return;out.push(make(kind,raw,i+2))});
+  return out}
+function make(kind,raw,row){
+  const k=KIND[kind],g=h=>{const i=meta[kind].head.indexOf(h);return i<0?'':raw[i]??''};
+  const r={id:kind+row,kind,row,raw,g,who:clean(g(k.who))||'ไม่ระบุ',date:toDate(g(DATE)),amount:num(g(k.amount)),img:clean(g(IMG)),pdf:clean(g(PDF)),note:clean(g(NOTE))};
+  r.detail=kind==='loan'?`เงินต้น ${baht(num(g(L.prin))||0)} ดอกเบี้ย ${baht(num(g(L.int))||0)}`:clean([g(k.detail),k.detail2?g(k.detail2):''].filter(Boolean).join(' '));
+  r.bal=kind==='loan'?num(g(L.bal)):null;
+  r.text=[r.who,r.detail,r.note,r.date?`${dstr(r.date)} ${r.date.d}/${r.date.m}/${r.date.y} ${M[r.date.m-1]}`:'',r.amount??'',KIND[kind].name].join(' ').toLowerCase();
+  return r}
+async function load(){
+  if(demo)return;
+  const s=await jget(SH()+'?fields=sheets.properties(sheetId,title,gridProperties.rowCount)');
+  const by={};s.sheets.forEach(x=>by[x.properties.title]=x.properties);
+  const ks=Object.keys(KIND);
+  for(const k of ks){const p=by[KIND[k].sheet];if(!p)throw new Error(`ไม่พบชีตชื่อ “${KIND[k].sheet}” ในไฟล์นี้`);meta[k]={gid:p.sheetId,rows:p.gridProperties.rowCount}}
+  const v=await jget(SH()+'/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER&'+ks.map(k=>'ranges='+encodeURIComponent(rng(k,'A1:Z'))).join('&'));
+  recs=ks.flatMap((k,i)=>build(k,v.valueRanges[i].values||[]));
+  loadedAt=Date.now();
+  loadFiles().catch(e=>{filesErr=e.message}).then(()=>{if(!$('#dlg').open)render()})}
+const rng=(k,a)=>`'${KIND[k].sheet.replace(/'/g,"''")}'!${a}`;
+const q=s=>"'"+s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+async function drList(query,fields){let out=[],p='';do{const r=await jget(`${DR}?pageSize=1000&fields=${encodeURIComponent('nextPageToken,files('+fields+')')}&q=${encodeURIComponent(query)}${p?'&pageToken='+encodeURIComponent(p):''}`);out=out.concat(r.files||[]);p=r.nextPageToken}while(p);return out}
+async function loadFiles(){
+  const names=new Set(Object.values(KIND).flatMap(k=>[k.sheet+'_Images',k.sheet+'_Files_']));
+  recs.forEach(r=>[r.img,r.pdf].forEach(p=>{const i=p.lastIndexOf('/');if(i>0)names.add(p.slice(0,i).split('/').pop())}));
+  const fs=await drList(`mimeType='application/vnd.google-apps.folder' and trashed=false and (${[...names].map(n=>'name='+q(n)).join(' or ')})`,'id,name,parents');
+  const m=new Map(),cnt={};
+  if(fs.length){const id2=Object.fromEntries(fs.map(f=>[f.id,f]));
+    const all=await drList(`trashed=false and (${fs.map(f=>q(f.id)+' in parents').join(' or ')})`,'id,name,mimeType,thumbnailLink,parents');
+    all.forEach(f=>{const p=id2[(f.parents||[]).find(x=>id2[x])];if(p){m.set(p.name+'/'+f.name,f);cnt[p.id]=(cnt[p.id]||0)+1}})}
+  folders={};fs.sort((a,b)=>(cnt[a.id]||0)-(cnt[b.id]||0)).forEach(f=>folders[f.name]=f);
+  files=m;filesReady=true;filesErr=''}
+const fileOf=p=>p?files.get(p.split('/').slice(-2).join('/')):null;
+
+/* ───── เขียนข้อมูล ───── */
+const col=i=>String.fromCharCode(65+i);
+const same=(a,b)=>{const n=Math.max(a.length,b.length);for(let i=0;i<n;i++)if((a[i]??'')!==(b[i]??''))return false;return true};
+async function rowNow(kind,row){return((await jget(SH()+'/values/'+encodeURIComponent(rng(kind,`A${row}:Z${row}`))+'?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER')).values||[[]])[0]}
+async function guard(r){if(!same(await rowNow(r.kind,r.row),r.raw)){await load();throw new Error('แถวนี้ถูกแก้จากที่อื่นหลังจากเปิดหน้านี้ โหลดข้อมูลล่าสุดให้แล้ว ปิดหน้านี้แล้วเปิดรายการใหม่ก่อนแก้')}}
+async function nextRow(kind){const v=(await jget(SH()+'/values/'+encodeURIComponent(rng(kind,'A1:Z'))+'?valueRenderOption=UNFORMATTED_VALUE')).values||[];
+  let n=v.length;while(n>1&&!v[n-1].some(x=>x!==''&&x!==0))n--;return n+1}
+const batch=requests=>api(SH()+':batchUpdate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests})});
+async function writeRow(kind,row,cells,isNew){
+  const m=meta[kind],rq=[];
+  if(row>m.rows){rq.push({appendDimension:{sheetId:m.gid,dimension:'ROWS',length:row-m.rows}});}
+  for(const h in cells){const i=m.head.indexOf(h);if(i<0){if(cells[h].userEnteredValue)throw new Error(`ชีตไม่มีคอลัมน์ “${h}”`);continue}
+    rq.push({updateCells:{start:{sheetId:m.gid,rowIndex:row-1,columnIndex:i},rows:[{values:[cells[h]]}],fields:'userEnteredValue'+(cells[h].userEnteredFormat?',userEnteredFormat.numberFormat':'')}})}
+  if(isNew&&kind==='loan'){const a=m.head.indexOf(L.prin),b=m.head.indexOf(L.int),t=m.head.indexOf(KIND.loan.amount);
+    if(a>=0&&b>=0)rq.push({updateCells:{start:{sheetId:m.gid,rowIndex:row-1,columnIndex:t},rows:[{values:[{userEnteredValue:{formulaValue:`=${col(a)}${row}+${col(b)}${row}`}}]}],fields:'userEnteredValue'}})}
+  if(rq.length)await batch(rq);m.rows=Math.max(m.rows,row)}
+async function shrink(f){
+  if(!/^image\//.test(f.type))return f;
+  try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.86))}
+  catch(e){throw new Error('เปิดรูปนี้ไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF')}}
+async function upload(kind,row,f){
+  const pdf=f.type==='application/pdf',b=await shrink(f),fn=KIND[kind].sheet+(pdf?'_Files_':'_Images');
+  if(!filesReady)await loadFiles();
+  if(!folders[fn]){const sib=Object.values(folders)[0],r=await jget(DR+'?fields=id,name,parents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fn,mimeType:'application/vnd.google-apps.folder',...(sib?.parents?{parents:sib.parents}:{})})});folders[fn]=r}
+  const t=new Date().toISOString().slice(11,19).replace(/:/g,''),name=`${row}.${pdf?PDF:IMG}.${t}.${pdf?'pdf':'jpg'}`;
+  const bd='fam'+Math.random().toString(36).slice(2),body=new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[folders[fn].id]})}\r\n--${bd}\r\nContent-Type: ${pdf?'application/pdf':'image/jpeg'}\r\n\r\n`,b,`\r\n--${bd}--`]);
+  const r=await jget('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,thumbnailLink',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body});
+  files.set(fn+'/'+name,r);return{path:fn+'/'+name,col:pdf?PDF:IMG}}
+
+/* ───── ตรวจความเรียบร้อย ───── */
+function issues(){
+  const no=recs.filter(r=>!r.img&&!r.pdf),lost=filesReady?recs.filter(r=>[r.img,r.pdf].some(p=>p&&!fileOf(p))):[],
+    zero=recs.filter(r=>r.kind==='receipt'&&!r.amount),g={};
+  recs.forEach(r=>{if(r.date&&r.amount){const k=[r.kind,r.who,r.date.k,r.amount,r.bal??''].join('|');(g[k]=g[k]||[]).push(r)}});
+  return{no,lost,zero,dup:Object.values(g).filter(a=>a.length>1).flat()}}
+const issueN=()=>{const i=issues();return new Set([...i.no,...i.lost,...i.zero,...i.dup]).size};
+
+/* ───── หน้าจอ ───── */
+const byDate=(a,b)=>(b.date?.k||0)-(a.date?.k||0)||b.row-a.row;
+function thumb(r){const f=fileOf(r.img)||fileOf(r.pdf);
+  return `<span class="th ${r.kind}">${f&&f.thumbnailLink?`<img loading="lazy" alt="" referrerpolicy="no-referrer" src="${esc(f.thumbnailLink)}">`:r.pdf?'PDF':r.img?'มีรูป':'ไม่มีไฟล์'}</span>`}
+const rowH=r=>`<button class="row" data-open="${r.id}">${thumb(r)}<span class="t"><b>${esc(r.who)}</b><span class="small muted">${esc([r.detail,r.note].filter(Boolean).join(', ')||KIND[r.kind].name)}</span></span><span class="a num">${baht(r.amount)}<span class="small muted" style="display:block;font-weight:400">${dstr(r.date)}</span></span></button>`;
+const PAGES={home:'ภาพรวม',docs:'เอกสาร',loans:'สินเชื่อ',check:'ต้องตรวจ'};
+const page=()=>{const p=location.hash.slice(2);return PAGES[p]?p:'home'};
+function render(){
+  const p=page(),n=issueN(),y=scrollY;
+  $('#app').innerHTML=`${demo?'<div class="demo">กำลังดูตัวอย่างด้วยข้อมูลสมมติ ไม่มีการบันทึกลงชีตจริง</div>':''}
+  <header><div class="bar"><h1>แฟ้มเอกสาร</h1><button data-act="reload">โหลดใหม่</button><button data-act="out">${demo?'ออกจากตัวอย่าง':'ออกจากระบบ'}</button></div>
+  <nav>${Object.entries(PAGES).map(([k,v])=>`<a href="#/${k}" ${k===p?'aria-current="page"':''}>${v}${k==='check'&&n?`<b>${n}</b>`:''}</a>`).join('')}</nav></header>
+  <main>${filesErr?`<div class="err">เปิดรายชื่อไฟล์ใน Drive ไม่ได้: ${esc(filesErr)}</div>`:''}${{home,docs,loans,check}[p]()}</main><button class="fab" data-act="add">เพิ่มเอกสาร</button>`;
+  scrollTo(0,y)}
+function months12(){const t=today(),o=[];for(let i=11;i>=0;i--){let m=t.m-i,y=t.y;while(m<1){m+=12;y--}o.push({y,m,loan:0,receipt:0})}
+  recs.forEach(r=>{if(r.date&&r.kind!=='other'){const x=o.find(z=>z.y===r.date.y&&z.m===r.date.m);if(x)x[r.kind]+=r.amount||0}});return o}
+function home(){
+  const t=today(),d=months12(),cur=d[11],yr=recs.filter(r=>r.date?.y===t.y),g={};
+  yr.filter(r=>r.kind==='receipt').forEach(r=>{(g[r.who]=g[r.who]||[]).push(r)});
+  const top=Object.entries(g).map(([w,a])=>[w,sum(a,r=>r.amount),a.length]).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const card=(k,h,v,s)=>`<button class="copy ${k}" data-kind="${k}">${h}<strong class="num">${v}</strong><span class="small">${s}</span></button>`;
+  return `<div class="copies">${card('receipt',`ใบเสร็จ ${M[t.m-1]}`,baht(Math.round(cur.receipt)),`${recs.filter(r=>r.kind==='receipt').length} ใบทั้งหมด`)}${card('loan',`ชำระสินเชื่อ ${M[t.m-1]}`,baht(Math.round(cur.loan)),`${recs.filter(r=>r.kind==='loan').length} ใบทั้งหมด`)}${card('other','เอกสารอื่น',recs.filter(r=>r.kind==='other').length+' ฉบับ','หนังสือธนาคาร ประกัน และอื่นๆ')}</div>
+  <div class="cols"><section class="sheet"><h2>ยอดจ่าย 12 เดือนล่าสุด</h2><p class="small muted">นับเฉพาะรายการที่บันทึกเอกสารไว้</p>
+  <div class="legend"><span><i style="background:var(--c-loan)"></i>สินเชื่อ</span><span><i style="background:var(--c-receipt)"></i>ใบเสร็จ</span></div>${bars(d)}
+  <details><summary class="small">ดูเป็นตาราง</summary><table><tr><th>เดือน</th><th>สินเชื่อ</th><th>ใบเสร็จ</th></tr>${d.map(x=>`<tr><td>${MS[x.m-1]} ${x.y}</td><td class="num">${baht(sum([x],z=>z.loan))}</td><td class="num">${baht(sum([x],z=>z.receipt))}</td></tr>`).join('')}</table></details></section>
+  <section class="sheet"><h2>จ่ายมากที่สุดในปี ${t.y}</h2>${top.length?`<ul class="rank">${top.map(([w,s,n])=>`<li><button data-who="${esc(w)}"><span>${esc(w)} <span class="muted small">${n} ใบ</span></span><b class="num">${baht(s)}</b></button></li>`).join('')}</ul>`:'<p class="muted">ยังไม่มีใบเสร็จของปีนี้</p>'}</section></div>
+  <section class="sheet" style="margin-top:28px;padding-inline:0"><h2 style="padding:0 16px 8px">เอกสารล่าสุด</h2>${[...recs].sort(byDate).slice(0,6).map(rowH).join('')}</section>`}
+function bars(d){
+  const W=640,H=250,l=46,b=26,mx=Math.max(1,...d.map(x=>x.loan+x.receipt)),p=10**Math.floor(Math.log10(mx)),st=[.25,.5,1,2,2.5].map(k=>k*p).find(s=>mx/s<=5)||p*2.5,top=Math.ceil(mx/st)*st,Y=v=>10+(H-b-10)*(1-v/top),bw=(W-l)/12;
+  const cap=(x,y0,y1,w,r)=>{r=Math.min(r,y1-y0);return `M${x},${y1}V${y0+r}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}V${y1}Z`};
+  let s='';for(let v=0;v<=top+1e-6;v+=st)s+=`<line x1="${l}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d3d9e8"/><text x="${l-7}" y="${Y(v)+4}" text-anchor="end">${v>=1000?(v/1000)+'K':v}</text>`;
+  d.forEach((x,i)=>{const cx=l+bw*i+bw/2-11,yl=Y(x.loan),yt=Y(x.loan+x.receipt);
+    if(x.loan>0)s+=`<path fill="var(--c-loan)" d="${cap(cx,yl,Y(0),22,x.receipt>0?0:4)}"/>`;
+    if(x.receipt>0&&yl-yt>2.5)s+=`<path fill="var(--c-receipt)" d="${cap(cx,yt,yl-(x.loan>0?2:0),22,4)}"/>`;
+    s+=`<text x="${cx+11}" y="${H-7}" text-anchor="middle">${MS[x.m-1]}</text><rect data-tip="${MS[x.m-1]} ${x.y}|สินเชื่อ ${baht(Math.round(x.loan))}|ใบเสร็จ ${baht(Math.round(x.receipt))}" x="${l+bw*i}" y="0" width="${bw}" height="${H-b}" fill="transparent"/>`});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="กราฟแท่งยอดจ่ายรายเดือน 12 เดือนล่าสุด">${s}</svg>`}
+function filtered(){const w=flt.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return recs.filter(r=>(flt.year==='all'||String(r.date?.y||'none')===flt.year)&&(flt.kind==='all'||r.kind===flt.kind)&&(!flt.who||r.who===flt.who)
+  &&(!flt.att||(flt.att==='yes')===!!(r.img||r.pdf))&&w.every(x=>r.text.includes(x))).sort(byDate)}
+function docs(){
+  const ys=[...new Set(recs.map(r=>r.date?.y||0))].sort((a,b)=>b-a),whos=[...new Set(recs.filter(r=>flt.kind==='all'||r.kind===flt.kind).map(r=>r.who))].sort((a,b)=>a.localeCompare(b,'th'));
+  const op=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`;
+  return `<div class="years" role="group" aria-label="ปี"><button data-year="all" aria-pressed="${flt.year==='all'}">ทุกปี</button>${ys.map(y=>{const v=y?String(y):'none';return`<button data-year="${v}" aria-pressed="${flt.year===v}">${y||'ไม่มีวันที่'}</button>`}).join('')}</div>
+  <div class="tools"><input type="search" id="q" placeholder="ค้นหาร้าน รายการ ยอดเงิน หรือวันที่" aria-label="ค้นหา" value="${esc(flt.q)}">
+  <select id="fk" aria-label="ประเภท">${op('all','ทุกประเภท',flt.kind)}${Object.keys(KIND).map(k=>op(k,KIND[k].name,flt.kind)).join('')}</select>
+  <select id="fw" aria-label="ร้านหรือหน่วยงาน">${op('','ทุกร้าน/หน่วยงาน',flt.who)}${whos.map(w=>op(w,w,flt.who)).join('')}</select>
+  <select id="fa" aria-label="ไฟล์แนบ">${op('','มีหรือไม่มีไฟล์',flt.att)}${op('yes','มีไฟล์แนบ',flt.att)}${op('no','ไม่มีไฟล์แนบ',flt.att)}</select></div><div id="res">${results()}</div>`}
+function results(){
+  const a=filtered(),pay=a.filter(r=>r.kind!=='other');let o=`<div class="sumline"><b>${a.length} รายการ</b><span>รวมจ่าย <b class="num">${baht(sum(pay,r=>r.amount))}</b></span><span class="r"><button class="btn" data-act="csv">ส่งออก CSV</button><button class="btn" data-act="print">พิมพ์</button></span></div>`;
+  if(!a.length)return o+`<div class="empty"><p>ไม่พบเอกสารที่ตรงกับเงื่อนไข</p><button class="btn" data-act="clear" style="margin-top:12px">ล้างเงื่อนไข</button></div>`;
+  let cur='';const tot={};pay.forEach(r=>{const k=r.date?r.date.y+'-'+r.date.m:'';tot[k]=(tot[k]||0)+(r.amount||0)});
+  o+='<div class="list">';a.slice(0,flt.n).forEach(r=>{const k=r.date?r.date.y+'-'+r.date.m:'';if(k!==cur||cur===''&&!o.includes('class="month"')){cur=k;o+=`<div class="month"><span>${r.date?M[r.date.m-1]+' '+r.date.y:'ไม่มีวันที่'}</span><span class="num">${baht(Math.round((tot[k]||0)*100)/100)}</span></div>`}o+=rowH(r)});
+  return o+'</div>'+(a.length>flt.n?`<div class="list more"><button class="btn" data-act="more" style="display:block;margin:auto">แสดงเพิ่มอีก ${Math.min(100,a.length-flt.n)} รายการ</button></div>`:'')}
+function loans(){
+  const g={};recs.filter(r=>r.kind==='loan').forEach(r=>(g[r.who]=g[r.who]||[]).push(r));
+  const ac=Object.entries(g).map(([w,a])=>{a.sort((x,y)=>(x.date?.k||0)-(y.date?.k||0)||(y.bal||0)-(x.bal||0));return{w,a,last:a[a.length-1]}}).sort((x,y)=>(y.last.bal||0)-(x.last.bal||0));
+  if(!ac.length)return '<div class="empty">ยังไม่มีเอกสารสินเชื่อ กด “เพิ่มเอกสาร” แล้วเลือกสินเชื่อ</div>';
+  return `<p class="muted" style="margin-bottom:16px">ยอดคงเหลืออ่านจากใบเสร็จใบล่าสุดของแต่ละบัญชี ยอดรายปีนับเฉพาะใบเสร็จที่บันทึกไว้ เดือนที่ขาดใบเสร็จจะไม่ถูกรวม</p><div class="accts">${ac.map(({w,a,last})=>{
+    const y={};a.forEach(r=>{const k=r.date?.y||0;(y[k]=y[k]||[]).push(r)});
+    return `<section class="sheet acct"><div><h2>${esc(w)}</h2><div class="big num">${baht(last.bal)}</div><p class="small muted">คงเหลือ ณ ${dstr(last.date)}</p>${spark(a)}<button class="btn" data-who="${esc(w)}" data-k="loan" style="margin-top:10px">ดูใบเสร็จ ${a.length} ใบ</button></div>
+    <div style="overflow-x:auto"><table><tr><th>ปี</th><th>ใบเสร็จ</th><th>เงินต้น</th><th>ดอกเบี้ย</th></tr>${Object.keys(y).sort((a,b)=>b-a).map(k=>`<tr><td>${+k||'ไม่มีวันที่'}</td><td class="num">${y[k].length}</td><td class="num">${baht(sum(y[k],r=>num(r.g(L.prin))))}</td><td class="num">${baht(sum(y[k],r=>num(r.g(L.int))))}</td></tr>`).join('')}</table></div></section>`}).join('')}</div>`}
+function spark(a){a=a.filter(r=>r.bal!=null&&r.date);if(a.length<3)return'';const X=r=>r.date.y*12+r.date.m+r.date.d/31,x0=X(a[0]),x1=X(a[a.length-1]),mx=Math.max(...a.map(r=>r.bal)),W=300,H=64;if(x1===x0)return'';
+  const P=a.map(r=>[6+(W-12)*(X(r)-x0)/(x1-x0),H-6-(H-14)*r.bal/mx]);
+  return `<svg viewBox="0 0 ${W} ${H+14}" style="width:100%;max-width:360px;margin-top:8px" role="img" aria-label="แนวโน้มยอดคงเหลือ"><line x1="0" x2="${W}" y1="${H-6}" y2="${H-6}" stroke="#d3d9e8"/><polyline points="${P.map(p=>p.map(n=>n.toFixed(1)).join()).join(' ')}" fill="none" stroke="var(--c-loan)" stroke-width="2" stroke-linejoin="round"/>${P.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===P.length-1?4:9}" fill="${i===P.length-1?'var(--c-loan)':'transparent'}" data-tip="${dstr(a[i].date)}|คงเหลือ ${baht(a[i].bal)}"/>`).join('')}<text x="0" y="${H+11}">${a[0].date.y}</text><text x="${W}" y="${H+11}" text-anchor="end">${a[a.length-1].date.y}</text></svg>`}
+function check(){const i=issues(),s=(h,p,a)=>a.length?`<section class="issue"><h2>${h} ${a.length} รายการ</h2><p class="muted">${p}</p><div class="list">${a.map(rowH).join('')}</div></section>`:'';
+  return s('อาจบันทึกซ้ำ','ชื่อ วันที่ และยอดเงินตรงกันทุกอย่าง เปิดดูรูปเทียบกันก่อนลบ',i.dup)+s('หาไฟล์ใน Drive ไม่พบ','มีชื่อไฟล์ในชีต แต่ไม่มีไฟล์ชื่อนั้นในโฟลเดอร์',i.lost)+s('ใบเสร็จที่ไม่มียอดเงิน','ยอดเป็นศูนย์หรือว่าง',i.zero)+s('ยังไม่มีไฟล์แนบ','เปิดรายการแล้วกดแก้ไขเพื่อแนบรูปหรือ PDF',i.no.sort(byDate))||'<div class="empty">เรียบร้อยทุกรายการ</div>'}
+
+/* ───── ดูเอกสาร ───── */
+const D=$('#dlg');let dirty=false,busy=false,urls=[];
+function closeD(force){if(busy)return;if(!force&&dirty&&!confirm('ปิดโดยไม่บันทึก?'))return;dirty=false;D.close();urls.forEach(u=>URL.revokeObjectURL(u));urls=[];D.innerHTML='';render()}
+D.addEventListener('cancel',e=>{e.preventDefault();closeD()});
+const open_=()=>{if(!D.open)D.showModal();D.scrollTop=0};
+function show(r){
+  D.className=r.kind;dirty=false;
+  const val=(h,v)=>h===DATE||(typeof v==='number'&&v>200000&&h==='งวดที่')?dstr(toDate(v)):h===GEO&&/^-?[\d.]+,\s*-?[\d.]+$/.test(v)?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(v)}">เปิดแผนที่</a>`:typeof v==='number'?baht(v):esc(v);
+  const lab=h=>h===L.bal?'เงินต้นคงเหลือ':h===L.prin?'ตัดเงินต้น':h===L.int?'ดอกเบี้ย':h;
+  const rows=meta[r.kind].head.map((h,i)=>[h,r.raw[i]]).filter(([h,v])=>h&&v!==''&&v!=null&&![IMG,PDF].includes(h)&&!(h==='งวดที่'&&v===0));
+  const at=[r.img,r.pdf].filter(Boolean);
+  D.innerHTML=`<div class="dh"><h2>${esc(r.who)}</h2><button class="x" data-act="close">ปิด</button></div><div class="db">${at.length?at.map((p,i)=>`<div class="view" id="v${i}">กำลังเปิดไฟล์</div>`).join(''):'<div class="view">ยังไม่มีไฟล์แนบ</div>'}
+  <dl>${rows.map(([h,v])=>`<dt>${esc(lab(h))}</dt><dd>${val(h,v)}</dd>`).join('')}</dl><div class="acts"><button class="btn go" data-edit="${r.id}">แก้ไข</button>${at.map(p=>{const f=fileOf(p);return f&&f.id?`<a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view">เปิดใน Drive</a>`:''}).join('')}<button class="btn del" data-del="${r.id}">ลบรายการ</button></div><div class="err" id="de" hidden></div></div>`;
+  open_();at.forEach((p,i)=>openFile(p,$('#v'+i)))}
+async function openFile(p,el){
+  try{const f=fileOf(p);if(!f){if(!filesReady&&!demo){await loadFiles();return el.isConnected&&fileOf(p)?openFile(p,el):(el.textContent='หาไฟล์นี้ใน Drive ไม่พบ')}el.textContent='หาไฟล์นี้ใน Drive ไม่พบ';return}
+    let u=f.demo;if(!u){const b=await(await api(`${DR}/${encodeURIComponent(f.id)}?alt=media`)).blob();u=URL.createObjectURL(b);urls.push(u)}
+    if(!el.isConnected)return;
+    if(f.mimeType==='application/pdf'){el.innerHTML='<a class="btn go" style="text-decoration:none" target="_blank">เปิดไฟล์ PDF</a>';$('a',el).href=u}
+    else{const im=new Image();im.alt='รูปเอกสาร';im.src=u;im.onclick=()=>el.classList.toggle('z');im.onerror=()=>{el.textContent='แสดงรูปนี้ไม่ได้ กดเปิดใน Drive แทน'};el.replaceChildren(im)}}
+  catch(e){if(el.isConnected)el.textContent=e.message}}
+
+/* ───── เพิ่มและแก้ไข ───── */
+let F=null;
+function form(r,kind){
+  F={r,kind:r?r.kind:kind||'receipt',file:null,done:null};D.className=F.kind;dirty=false;
+  const k=KIND[F.kind],g=h=>r?r.g(h):'',d=r?r.date:today(),t=today();
+  const nm=(h,l)=>`<label class="f"><span>${l}</span><input data-h="${esc(h)}" data-t="n" inputmode="decimal" value="${esc(num(g(h))??'')}"></label>`;
+  const tx=(h,l)=>`<label class="f"><span>${l}</span><input data-h="${esc(h)}" value="${esc(g(h))}"></label>`;
+  const ys=[];for(let y=t.y+1;y>=Math.min(2555,d?.y||t.y);y--)ys.push(y);const o=(v,l,c)=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`;
+  D.innerHTML=`<form novalidate><div class="dh"><h2>${r?'แก้ไขเอกสาร':'เพิ่มเอกสาร'}</h2><button type="button" class="x" data-act="close">ปิด</button></div><div class="db">
+  ${r?'':`<fieldset class="kinds" aria-label="ประเภทเอกสาร">${Object.keys(KIND).map(x=>`<label class="${x}"><input type="radio" name="kind" value="${x}" ${x===F.kind?'checked':''}><span>${KIND[x].name}</span></label>`).join('')}</fieldset>`}
+  <label class="f"><span>รูปถ่ายหรือ PDF</span><input type="file" id="file" accept="image/*,application/pdf"></label><div id="pv"></div>${r&&(r.img||r.pdf)?'<p class="small muted" style="margin:-6px 0 14px">มีไฟล์แนบอยู่แล้ว เลือกไฟล์ใหม่เมื่อต้องการเปลี่ยน ไฟล์เดิมยังอยู่ใน Drive</p>':''}
+  <label class="f"><span>${F.kind==='loan'?'บัญชีสินเชื่อ':F.kind==='receipt'?'ร้าน':'หน่วยงาน'}</span><input data-h="${k.who}" list="whos" autocomplete="off" value="${esc(g(k.who))}"></label><datalist id="whos">${whoList(F.kind).map(w=>`<option value="${esc(w)}">`).join('')}</datalist>
+  <div class="f"><span>วันที่ในเอกสาร</span><div class="date"><select id="dd" aria-label="วัน">${Array.from({length:31},(_,i)=>o(i+1,i+1,d?.d)).join('')}</select><select id="dm" aria-label="เดือน">${M.map((m,i)=>o(i+1,m,d?.m)).join('')}</select><select id="dy" aria-label="ปี พ.ศ.">${ys.map(y=>o(y,y,d?.y)).join('')}</select></div></div>
+  ${F.kind==='loan'?`<div class="g2">${nm(L.prin,'ตัดเงินต้น')}${nm(L.int,'ดอกเบี้ย')}</div><p style="margin:-4px 0 14px">รวมชำระ <b class="num" id="tot"></b></p><div class="g2">${nm(L.bal,'เงินต้นคงเหลือตามใบเสร็จ')}${nm(L.pen,'ดอกเบี้ยผิดนัด')}</div>`
+  :F.kind==='receipt'?tx('รายละเอียด','รายละเอียด')+nm('จำนวนเงิน','จำนวนเงิน')+`<div class="f"><span>ตำแหน่ง</span><div class="inl"><input data-h="${GEO}" aria-label="ตำแหน่ง" value="${esc(g(GEO))}"><button type="button" class="btn" data-act="geo">ใช้ตำแหน่งนี้</button></div></div>`
+  :tx('รายการ','เรื่อง')+tx('รายละเอียด','รายละเอียด')+nm('จำนวนเงิน','จำนวนเงิน (ถ้ามี)')}
+  ${tx(NOTE,'หมายเหตุ')}<div class="err" id="fe" hidden></div><div class="acts"><button class="btn go" id="save">บันทึกเอกสาร</button><button type="button" class="btn" data-act="close">ยกเลิก</button></div></div></form>`;
+  $$('[data-h]',D).forEach(i=>i.dataset.o=i.value);F.d0=dval();total();open_()}
+const whoList=k=>{const c={};recs.filter(r=>r.kind===k).forEach(r=>c[r.who]=(c[r.who]||0)+1);return Object.keys(c).sort((a,b)=>c[b]-c[a])};
+const dval=()=>['dy','dm','dd'].map(i=>+$('#'+i).value).join('-');
+function total(){const t=$('#tot');if(t){const v=h=>num($(`[data-h="${h}"]`,D).value)||0;t.textContent=baht(Math.round((v(L.prin)+v(L.int))*100)/100)}}
+async function save(){
+  const e=$('#fe'),b=$('#save'),bad=(m,el)=>{e.textContent=m;e.hidden=false;e.scrollIntoView({block:'center'});el&&el.focus()};e.hidden=true;
+  const k=KIND[F.kind],[y,m,d]=dval().split('-').map(Number),cells={},demoV={};
+  const w=$(`[data-h="${k.who}"]`,D);if(!clean(w.value))return bad('ใส่ชื่อร้าน บัญชี หรือหน่วยงานก่อนบันทึก',w);
+  if(!realDate(y,m,d))return bad(`เดือน${M[m-1]} ${y} ไม่มีวันที่ ${d}`,$('#dd'));
+  for(const i of $$('[data-h]',D)){const v=clean(i.value);if(F.r&&i.value===i.dataset.o)continue;if(!F.r&&!v)continue;
+    if(i.dataset.t==='n'){const s=v.replace(/[฿,\s]/g,'');if(s&&!/^-?\d*\.?\d+$/.test(s))return bad('ช่องจำนวนเงินใส่ได้เฉพาะตัวเลข',i);cells[i.dataset.h]=s?{userEnteredValue:{numberValue:+s}}:{};demoV[i.dataset.h]=s?+s:''}
+    else{cells[i.dataset.h]=v?{userEnteredValue:{stringValue:v}}:{};demoV[i.dataset.h]=v}}
+  if(!F.r&&F.kind==='receipt'&&!cells['จำนวนเงิน'])return bad('ใส่จำนวนเงินก่อนบันทึก',$('[data-h="จำนวนเงิน"]',D));
+  if(!F.r&&F.kind==='loan'&&!cells[L.prin]&&!cells[L.int])return bad('ใส่ยอดเงินต้นหรือดอกเบี้ยก่อนบันทึก',$(`[data-h="${L.prin}"]`,D));
+  if(!F.r||dval()!==F.d0){cells[DATE]=dateCell({y,m,d});demoV[DATE]=`${d}/${m}/${y}`}
+  if(!Object.keys(cells).length&&!F.file)return closeD(true);
+  b.disabled=true;busy=true;b.textContent='กำลังบันทึก';
+  try{
+    if(demo)demoSave(demoV);
+    else{
+      if(F.r)await guard(F.r);
+      if(F.file){if(!F.done)F.done=await upload(F.kind,F.r?F.r.row:await nextRow(F.kind),F.file);cells[F.done.col]={userEnteredValue:{stringValue:F.done.path}}}
+      const row=F.r?F.r.row:await nextRow(F.kind);
+      await writeRow(F.kind,row,cells,!F.r);
+      try{await load()}catch(x){busy=false;closeD(true);return toast('บันทึกแล้ว แต่โหลดรายการใหม่ไม่ได้ กดโหลดใหม่อีกครั้ง')}}
+    busy=false;closeD(true);toast('บันทึกเอกสารแล้ว')}
+  catch(x){busy=false;b.disabled=false;b.textContent='บันทึกเอกสาร';bad(x.message)}}
+async function del(r,btn){
+  if(!confirm(`ลบ “${r.who}” วันที่ ${dstr(r.date)} ${baht(r.amount)} ออกจากชีต?\n\nรูปหรือ PDF ที่แนบไว้ยังอยู่ใน Drive`))return;
+  btn.disabled=true;busy=true;
+  try{if(demo)recs=recs.filter(x=>x!==r);else{await guard(r);await batch([{deleteDimension:{range:{sheetId:meta[r.kind].gid,dimension:'ROWS',startIndex:r.row-1,endIndex:r.row}}}]);await load().catch(()=>{recs=[];toast('ลบแล้ว กดโหลดใหม่เพื่อดูรายการล่าสุด')})}
+    busy=false;closeD(true);toast('ลบรายการแล้ว')}
+  catch(e){busy=false;btn.disabled=false;const x=$('#de');x.hidden=false;x.textContent=e.message}}
+function csv(){const a=filtered(),q_=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const t=[['ประเภท','วันที่','ร้าน/หน่วยงาน','รายละเอียด','จำนวนเงิน','เงินต้นคงเหลือ','หมายเหตุ','ไฟล์แนบ'],...a.map(r=>[KIND[r.kind].name,r.date?`${r.date.d}/${r.date.m}/${r.date.y}`:'',r.who,r.detail,r.amount??'',r.bal??'',r.note,r.img||r.pdf])].map(x=>x.map(q_).join(',')).join('\r\n');
+  const u=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download='เอกสาร.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+let tt;function toast(m){$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),4500)}
+
+/* ───── เหตุการณ์ ───── */
+const redo=()=>{flt.n=100;$('#res').innerHTML=results()};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const s=b.dataset,find=i=>recs.find(r=>r.id===i);
+  if(s.open)return show(find(s.open));if(s.edit)return form(find(s.edit));if(s.del)return del(find(s.del),b);
+  if(s.year){flt.year=s.year;flt.n=100;return render()}
+  if(s.who){Object.assign(flt,{year:s.k?'all':String(today().y),kind:s.k||'receipt',who:s.who,att:'',q:'',n:100});location.hash='#/docs';return scrollTo(0,0)}
+  if(s.kind){Object.assign(flt,{year:'all',kind:s.kind,who:'',att:'',q:'',n:100});location.hash='#/docs';return}
+  switch(s.act){
+    case'add':return form(null,page()==='loans'?'loan':'receipt');case'close':return closeD();case'csv':return csv();
+    case'print':flt.n=1e9;$('#res').innerHTML=results();return print();
+    case'more':flt.n+=100;$('#res').innerHTML=results();return;
+    case'clear':Object.assign(flt,{year:'all',kind:'all',who:'',att:'',q:''});return render();
+    case'reload':if(demo)return toast('ข้อมูลตัวอย่างไม่ต้องโหลดใหม่');b.disabled=true;b.textContent='กำลังโหลด';try{await load();render();toast('โหลดข้อมูลล่าสุดแล้ว')}catch(x){render();toast(x.message)}return;
+    case'out':recs=[];files=new Map();filesReady=false;if(demo){demo=false}else{setTk(null)}return gate();
+    case'geo':b.disabled=true;return navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;const i=$(`[data-h="${GEO}"]`,D);if(i)i.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);dirty=true},()=>{b.disabled=false;toast('อ่านตำแหน่งไม่ได้ ตรวจการอนุญาตตำแหน่งของเบราว์เซอร์')},{enableHighAccuracy:true,timeout:12000}):toast('เครื่องนี้ไม่รองรับการอ่านตำแหน่ง')}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){flt.q=t.value;return redo()}if(D.contains(t)){dirty=true;total()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='fk'){flt.kind=t.value;flt.who='';return render()}if(t.id==='fw'){flt.who=t.value;return redo()}if(t.id==='fa'){flt.att=t.value;return redo()}
+  if(t.name==='kind'){const f=F.file;form(null,t.value);if(f){F.file=f;preview(f);dirty=true}return}
+  if(t.id==='file'){F.file=t.files[0]||null;F.done=null;preview(F.file)}});
+function preview(f){const p=$('#pv');p.innerHTML='';if(!f)return;if(/^image\//.test(f.type)){const u=URL.createObjectURL(f);urls.push(u);p.innerHTML='<div class="view" style="margin-bottom:14px"><img alt="รูปที่เลือก" style="max-height:220px"></div>';$('img',p).src=u}else p.innerHTML=`<p class="small" style="margin:-6px 0 14px">เลือกแล้ว: ${esc(f.name)}</p>`}
+document.addEventListener('submit',e=>{e.preventDefault();if(D.contains(e.target)&&!busy)save()});
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.parentNode?.classList?.contains('th'))e.target.replaceWith('มีรูป')},true);
+const tipOff=()=>$('.tip')?.remove();
+document.addEventListener('pointermove',tip);document.addEventListener('pointerdown',tip);addEventListener('scroll',tipOff,true);
+function tip(e){const t=e.target.closest?.('[data-tip]');tipOff();if(!t)return;const d=document.createElement('div');d.className='tip';d.innerHTML=t.dataset.tip.split('|').map(esc).join('<br>');document.body.append(d);d.style.left=Math.max(4,Math.min(innerWidth-d.offsetWidth-4,e.clientX+12))+'px';d.style.top=Math.max(4,e.clientY-d.offsetHeight-10)+'px'}
+addEventListener('hashchange',()=>{if(recs.length||demo){render();scrollTo(0,0)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&alive()&&loadedAt&&Date.now()-loadedAt>300000&&!D.open)load().then(()=>{if(!D.open)render()}).catch(()=>{})});
+
+/* ───── ประตูเข้า ───── */
+function gate(msg){
+  const ready=cfg.cid&&cfg.sid;if(ready)loadGis().catch(()=>{});
+  $('#app').innerHTML=`<div class="gate"><h2>แฟ้มเอกสาร</h2><p>${ready?'ลงชื่อเข้าใช้ด้วยบัญชี Google ที่มีสิทธิ์แก้ไขชีต':'เชื่อมกับ Google ครั้งแรก ทำตามขั้นตอนในไฟล์ README แล้ววางค่าที่ได้ตรงนี้'}</p>
+  ${ready?'<button class="btn go" id="in">เข้าสู่ระบบด้วย Google</button>':`<label class="f"><span>Client ID</span><input id="cid" placeholder="xxxx.apps.googleusercontent.com" value="${esc(cfg.cid)}"></label><label class="f"><span>ลิงก์หรือรหัส Google Sheet</span><input id="sid" value="${esc(cfg.sid)}"></label><button class="btn go" id="set">บันทึกการตั้งค่า</button>`}
+  <button class="btn" id="dm_">ดูตัวอย่างด้วยข้อมูลสมมติ</button><div class="err" ${msg?'':'hidden'}>${esc(msg||'')}</div></div>`;
+  const er=m=>{const x=$('.gate .err');x.hidden=false;x.textContent=m};
+  $('#dm_').onclick=()=>{startDemo();render()};
+  if(ready)$('#in').onclick=async e=>{e.target.disabled=true;try{await signIn();await start()}catch(x){if($('#in')){$('#in').disabled=false;er(x.message)}else gate(x.message)}};
+  else $('#set').onclick=()=>{const c=clean($('#cid').value),s=(/\/d\/([\w-]+)/.exec($('#sid').value)||[])[1]||clean($('#sid').value);
+    if(!/\.apps\.googleusercontent\.com$/.test(c))return er('Client ID ต้องลงท้ายด้วย .apps.googleusercontent.com');if(!/^[\w-]{20,}$/.test(s))return er('ลิงก์ Google Sheet ไม่ถูกต้อง');
+    cfg.cid=c;cfg.sid=s;store.set('famCid',c);store.set('famSid',s);gate()}}
+async function start(){$('#app').innerHTML='<div class="gate"><h2>กำลังเปิดแฟ้ม</h2><p>อ่านรายการจาก Google Sheet</p></div>';try{await load();render()}catch(e){gate(e.message)}}
+
+/* ───── ข้อมูลสมมติ ───── */
+const HD={receipt:['ร้าน',DATE,'รายละเอียด','จำนวนเงิน',GEO,IMG,PDF,NOTE],loan:['ประเภทเอกสาร','งวดที่',DATE,L.bal,L.prin,L.int,'เงินที่ชำระรวม',L.pen,IMG,PDF,NOTE],other:['หน่วยงาน',DATE,'รายละเอียด','จำนวนเงิน','รายการ',IMG,PDF,NOTE]};
+function startDemo(){
+  demo=true;filesReady=true;filesErr='';files=new Map();meta={};const t=today(),R={receipt:[],loan:[],other:[]};let n=0;
+  const pic=(p,w,a)=>{const s=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#fdfdf8"/><g font-family="sans-serif" fill="#333" text-anchor="middle"><text x="150" y="60" font-size="22">${w}</text><text x="150" y="110" font-size="15">เอกสารตัวอย่าง</text><path d="M30 140H270M30 260H270" stroke="#999" stroke-dasharray="5"/><text x="150" y="215" font-size="30">${a}</text></g></svg>`,u='data:image/svg+xml,'+encodeURIComponent(s);files.set(p,{demo:u,thumbnailLink:u,mimeType:'image/svg+xml'})};
+  const shops=[['ร้านกาแฟหน้าโรงเรียน','กาแฟดำ',60],['ร้านวัสดุก่อสร้าง','ปูนและสี',1240],['ปั๊มน้ำมัน','E20',500],['ค่าไฟฟ้า','ค่าไฟประจำเดือน',1385.5],['ตลาดสด','ผักและไข่',215]];
+  for(let i=0;i<14;i++){let m=t.m-i,y=t.y;while(m<1){m+=12;y--}
+    shops.forEach(([w,d,a],j)=>{const dd=i?4+j*5:Math.min(t.d,1+j*4),v=Math.round(a*(1+((i*7+j*3)%5)/12)*100)/100,p=`ใบเสร็จ_Images/${++n}.jpg`,no=n%23===0;if(!no)pic(p,w,baht(v));R.receipt.push([w,`${dd}/${m}/${y}`,d,v,'',no?'':p,'',''])});
+    [['สินเชื่อบ้าน (ตัวอย่าง)',900000,5200,3100],['สินเชื่อสวัสดิการ (ตัวอย่าง)',240000,2600,1400]].forEach(([w,b,pr,it])=>{const p=`เอกสารใบเสร็จ_Images/${++n}.jpg`;pic(p,w,baht(pr+it));R.loan.push([w,'',`${i?28:Math.min(t.d,28)}/${m}/${y}`,b+i*pr,pr,it,pr+it,0,p,'',''])})}
+  R.receipt.push([...R.receipt[7]]);['ใบรับรองดอกเบี้ย','กรมธรรม์','ใบแจ้งยอด'].forEach((x,i)=>{const p=`เอกสารอื่นๆ_Images/${i}.jpg`;pic(p,x,'');R.other.push(['ธนาคารตัวอย่าง',`31/${[1,3,5][i]}/${t.y}`,'','',x,p,'',''])});
+  recs=Object.keys(KIND).flatMap(k=>build(k,[HD[k],...R[k]]))}
+function demoSave(v){const h=meta[F.kind].head,raw=F.r?[...F.r.raw]:h.map(()=>'');h.forEach((x,i)=>{if(x in v)raw[i]=v[x]});
+  if(F.kind==='loan')raw[h.indexOf(KIND.loan.amount)]=(num(raw[h.indexOf(L.prin)])||0)+(num(raw[h.indexOf(L.int)])||0);
+  if(F.file){const p='demo/'+Date.now();files.set(p,{demo:URL.createObjectURL(F.file),thumbnailLink:/^image/.test(F.file.type)?URL.createObjectURL(F.file):'',mimeType:F.file.type});raw[h.indexOf(F.file.type==='application/pdf'?PDF:IMG)]=p}
+  const n=make(F.kind,raw,F.r?F.r.row:Math.max(1,...recs.filter(r=>r.kind===F.kind).map(r=>r.row))+1);recs=F.r?recs.map(r=>r===F.r?n:r):[...recs,n]}
+
+if(cfg.cid&&cfg.sid&&alive())start();else gate();
+})();
+</script>
+</body>
+</html>
