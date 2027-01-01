@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://sheets.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/ blob:; object-src 'none'; base-uri 'none'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b2a5e">
 <title>แฟ้มเอกสาร</title>
@@ -107,6 +107,7 @@ dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--ink);color:#fff;padding:11px 20px;border-radius:7px;z-index:20;max-width:90vw}
 .gate{max-width:520px;margin:7vh auto;background:var(--paper);padding:32px 28px;border-top:12px solid var(--yellow);box-shadow:0 -12px 0 var(--pink)}
 .gate h2{font-size:25px;margin-bottom:8px}.gate .btn{width:100%;margin-top:12px}.gate .f{margin-top:16px}
+.steps{padding-left:22px;margin:18px 0 0}.steps li{margin-bottom:20px}.steps li::marker{font-weight:700}.steps p{margin:2px 0 8px;color:var(--soft)}.steps .inl .btn{margin:0;flex:1;text-align:center;text-decoration:none;color:inherit;padding-inline:8px}.steps .inl .btn.go{color:#fff}
 @media(max-width:760px){.cols,.acct{grid-template-columns:1fr}.copies{grid-template-columns:1fr 1fr}.copies .other{grid-column:1/-1}.copy{padding:13px 14px 22px}.copy strong{font-size:21px}.sheet{padding:16px}main{padding:16px 10px 110px}
 .tools select{flex:1 1 40%}dialog{width:100%;max-height:100%;height:100%;border-radius:0;margin:0}dialog.sm{height:auto;margin:auto;width:92%}nav a{padding:10px 12px}}
 @media print{header,.years,.tools,.fab,.sumline .r,.demo,.more,dialog{display:none!important}body{background:#fff}main{padding:0}.row{break-inside:avoid}}
@@ -115,8 +116,7 @@ dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
 <body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
-<dialog id="auth" class="sm"></dialog>
-<script src="config.js"></script>
+<script src="qr.js"></script>
 <script>
 'use strict';
 (() => {
@@ -130,13 +130,11 @@ const L={bal:'เงินต้นคงเหลือ (ก่อนชำร�
 const DATE='วันที่',IMG='เอกสารแนบ',PDF='เอกสาร PDF',NOTE='หมายเหตุ',GEO='ตำแหน่ง';
 const M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const MS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const SCOPE='https://www.googleapis.com/auth/drive';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const C=window.CONFIG||{};
-const cfg={cid:(C.CLIENT_ID||store.get('famCid')||'').trim(),sid:(C.SHEET_ID||store.get('famSid')||'').trim()};
-let demo=false, recs=[], meta={}, files=new Map(), folders={}, loadedAt=0, filesReady=false, filesErr='';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}}};
+let link=null;try{link=JSON.parse(store.get('famLink'))}catch(e){}
+let demo=false, recs=[], meta={}, files=new Map(), loadedAt=0, filesReady=false, filesErr='';
 const flt={year:'all',kind:'all',who:'',att:'',q:'',n:100};
 
 /* ───── ตัวเลขและวันที่ (ชีตเก็บปีเป็น พ.ศ. ตรงๆ) ───── */
@@ -152,46 +150,24 @@ const today=()=>{const d=new Date();return be({y:d.getFullYear(),m:d.getMonth()+
 const realDate=(y,m,d)=>{const x=new Date(Date.UTC(y-543,m-1,d));return x.getUTCMonth()===m-1&&x.getUTCDate()===d};
 // 29 ก.พ. บางปีเก็บเป็นวันที่ พ.ศ. ไม่ได้ จึงเก็บเป็นข้อความเหมือนแถวเดิมในชีต
 function dateCell(o){const t=Date.UTC(o.y,o.m-1,o.d),x=new Date(t);
-  return x.getUTCDate()===o.d?{userEnteredValue:{numberValue:t/864e5+25569},userEnteredFormat:{numberFormat:{type:'DATE',pattern:'d/m/yyyy'}}}
-  :{userEnteredValue:{stringValue:`${String(o.d).padStart(2,'0')}/${String(o.m).padStart(2,'0')}/${o.y}`}}}
+  return x.getUTCDate()===o.d?{t:'d',v:t/864e5+25569}:{t:'s',v:`${String(o.d).padStart(2,'0')}/${String(o.m).padStart(2,'0')}/${o.y}`}}
 
-/* ───── ลงชื่อเข้าใช้ Google ───── */
-let tk=null,tc=null,gis=null,waiting=null;
-try{tk=JSON.parse(sessionStorage.getItem('famTk'))}catch(e){}
-const alive=()=>tk&&tk.exp>Date.now()+30000;
-function setTk(t){tk=t;try{t?sessionStorage.setItem('famTk',JSON.stringify(t)):sessionStorage.removeItem('famTk')}catch(e){}}
-const loadGis=()=>gis||(gis=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';
-  s.onload=ok;s.onerror=()=>{gis=null;s.remove();no(new Error('โหลดหน้าลงชื่อเข้าใช้ของ Google ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'))};document.head.append(s)}));
-async function signIn(){
-  if(!window.google?.accounts?.oauth2)await loadGis();
-  return new Promise((ok,no)=>{
-    tc=google.accounts.oauth2.initTokenClient({client_id:cfg.cid,scope:SCOPE,
-      callback:r=>{if(r.error)return no(new Error('Google ไม่อนุญาต: '+(r.error_description||r.error)));
-        if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return no(new Error('ยังไม่ได้ติ๊กอนุญาตให้เข้าถึง Google Drive ลองใหม่แล้วติ๊กช่องนั้น'));
-        setTk({t:r.access_token,exp:Date.now()+r.expires_in*1000});ok()},
-      error_callback:e=>no(new Error(e.type==='popup_failed_to_open'?'เบราว์เซอร์บล็อกหน้าต่างของ Google อนุญาตป๊อปอัปแล้วลองใหม่':'หน้าต่างลงชื่อเข้าใช้ถูกปิดก่อนเสร็จ'))});
-    tc.requestAccessToken({prompt:''})})}
-function needToken(){
-  if(alive())return Promise.resolve();
-  if(waiting)return waiting;
-  loadGis().catch(()=>{});
-  return waiting=new Promise((ok,no)=>{const d=$('#auth');
-    d.innerHTML=`<div class="db"><h2>เชื่อมต่อ Google อีกครั้ง</h2><p>Google ให้สิทธิ์ครั้งละประมาณ 1 ชั่วโมง ข้อมูลที่กรอกค้างไว้ยังอยู่</p><div class="err" hidden></div><div class="acts"><button class="btn go">เชื่อมต่อ</button><button class="btn" value="no">ยกเลิก</button></div></div>`;
-    const end=f=>{waiting=null;d.oncancel=null;d.close();f()};
-    $('.go',d).onclick=async()=>{try{await signIn();end(ok)}catch(e){const x=$('.err',d);x.hidden=false;x.textContent=e.message}};
-    const no_=()=>end(()=>no(new Error('ยังไม่ได้เชื่อมต่อ Google')));
-    $('[value=no]',d).onclick=no_;d.oncancel=e=>{e.preventDefault();no_()};d.showModal()})}
-async function api(url,o={},again){
-  await needToken();
-  let r;try{r=await fetch(url,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tk.t}})}catch(e){throw new Error('ติดต่อ Google ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}
-  if(r.status===401&&!again){setTk(null);return api(url,o,true)}
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}
-    if(/has not been used|is disabled/i.test(m))throw new Error('ยังไม่ได้เปิดใช้ '+(/sheets/i.test(m)?'Google Sheets API':'Google Drive API')+' ในโครงการ Google Cloud');
-    throw new Error(r.status===403?'บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้ ('+m+')':r.status===404?'ไม่พบชีตหรือไฟล์นี้ในบัญชีที่ลงชื่อเข้าใช้':r.status===429?'เรียก Google ถี่เกินไป รอสักครู่แล้วลองใหม่':'Google ตอบกลับว่า: '+(m||r.status))}
-  return r}
-const jget=async(u,o)=>(await api(u,o)).json();
-const SH=()=>'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(cfg.sid);
-const DR='https://www.googleapis.com/drive/v3/files';
+/* ───── เชื่อมกับ Apps Script ─────
+   ใช้ลิงก์ส่วนตัว (รหัส Web app กับกุญแจสุ่ม) เก็บในเครื่องนี้ ไม่อยู่ใน GitHub */
+const ERR={NOKEY:'เครื่องนี้ไม่มีสิทธิ์แล้ว เปิดลิงก์เชื่อมเครื่องอันใหม่',CLAIMED:'ระบบนี้เชื่อมกับเครื่องอื่นแล้ว เปิดเว็บในเครื่องนั้น กด “เพิ่มเครื่อง” แล้วเปิดลิงก์ที่ได้ในเครื่องนี้',CHANGED:'แถวนี้ถูกแก้จากที่อื่นแล้ว ปิดหน้านี้แล้วกดโหลดใหม่ก่อนแก้อีกครั้ง'};
+async function call(a,o={},l=link){
+  let r,t;
+  try{r=await fetch(`https://script.google.com/macros/s/${l.id}/exec`,{method:'POST',credentials:'omit',body:JSON.stringify({...o,a,k:l.k})});t=await r.text()}
+  catch(e){throw new Error('ติดต่อ Google ไม่ได้ ตรวจอินเทอร์เน็ต และตรวจว่าตอน Deploy เลือก Who has access เป็น Anyone')}
+  let j;try{j=JSON.parse(t)}catch(e){throw new Error('ลิงก์นี้ยังใช้ไม่ได้ ตรวจว่าตอน Deploy เลือก Web app และ Who has access เป็น Anyone')}
+  if(!j.ok){const e=new Error(ERR[j.error]||j.error);e.code=j.error;throw e}
+  return j.data}
+const rnd=()=>{const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')};
+const shareUrl=()=>location.href.split('#')[0]+'#c='+link.id+'.'+link.k;
+function fromHash(){const m=/^#c=([\w-]{20,200})\.([\w-]{40,80})$/.exec(location.hash);if(!m)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(link&&(link.id!==m[1]||link.k!==m[2])&&!confirm('เครื่องนี้เชื่อมกับแฟ้มอยู่แล้ว เปลี่ยนไปใช้ลิงก์ใหม่นี้?'))return;
+  link={id:m[1],k:m[2]};store.set('famLink',JSON.stringify(link))}
 
 /* ───── อ่านข้อมูล ───── */
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
@@ -208,62 +184,24 @@ function make(kind,raw,row){
   r.bal=kind==='loan'?num(g(L.bal)):null;
   r.text=[r.who,r.detail,r.note,r.date?`${dstr(r.date)} ${r.date.d}/${r.date.m}/${r.date.y} ${M[r.date.m-1]}`:'',r.amount??'',KIND[kind].name].join(' ').toLowerCase();
   return r}
+function apply(v){recs=Object.keys(KIND).flatMap(k=>build(k,v[k]||[]));loadedAt=Date.now()}
 async function load(){
   if(demo)return;
-  const s=await jget(SH()+'?fields=sheets.properties(sheetId,title,gridProperties.rowCount)');
-  const by={};s.sheets.forEach(x=>by[x.properties.title]=x.properties);
-  const ks=Object.keys(KIND);
-  for(const k of ks){const p=by[KIND[k].sheet];if(!p)throw new Error(`ไม่พบชีตชื่อ “${KIND[k].sheet}” ในไฟล์นี้`);meta[k]={gid:p.sheetId,rows:p.gridProperties.rowCount}}
-  const v=await jget(SH()+'/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER&'+ks.map(k=>'ranges='+encodeURIComponent(rng(k,'A1:Z'))).join('&'));
-  recs=ks.flatMap((k,i)=>build(k,v.valueRanges[i].values||[]));
-  loadedAt=Date.now();
-  loadFiles().catch(e=>{filesErr=e.message}).then(()=>{if(!$('#dlg').open)render()})}
-const rng=(k,a)=>`'${KIND[k].sheet.replace(/'/g,"''")}'!${a}`;
-const q=s=>"'"+s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
-async function drList(query,fields){let out=[],p='';do{const r=await jget(`${DR}?pageSize=1000&fields=${encodeURIComponent('nextPageToken,files('+fields+')')}&q=${encodeURIComponent(query)}${p?'&pageToken='+encodeURIComponent(p):''}`);out=out.concat(r.files||[]);p=r.nextPageToken}while(p);return out}
-async function loadFiles(){
-  const names=new Set(Object.values(KIND).flatMap(k=>[k.sheet+'_Images',k.sheet+'_Files_']));
-  recs.forEach(r=>[r.img,r.pdf].forEach(p=>{const i=p.lastIndexOf('/');if(i>0)names.add(p.slice(0,i).split('/').pop())}));
-  const fs=await drList(`mimeType='application/vnd.google-apps.folder' and trashed=false and (${[...names].map(n=>'name='+q(n)).join(' or ')})`,'id,name,parents');
-  const m=new Map(),cnt={};
-  if(fs.length){const id2=Object.fromEntries(fs.map(f=>[f.id,f]));
-    const all=await drList(`trashed=false and (${fs.map(f=>q(f.id)+' in parents').join(' or ')})`,'id,name,mimeType,thumbnailLink,parents');
-    all.forEach(f=>{const p=id2[(f.parents||[]).find(x=>id2[x])];if(p){m.set(p.name+'/'+f.name,f);cnt[p.id]=(cnt[p.id]||0)+1}})}
-  folders={};fs.sort((a,b)=>(cnt[a.id]||0)-(cnt[b.id]||0)).forEach(f=>folders[f.name]=f);
-  files=m;filesReady=true;filesErr=''}
+  apply(await call('read'));
+  loadFiles().catch(e=>{filesErr=e.message}).then(()=>{if(!D.open)render()})}
+async function loadFiles(){files=new Map((await call('files')).map(p=>[p,{path:p}]));filesReady=true;filesErr=''}
 const fileOf=p=>p?files.get(p.split('/').slice(-2).join('/')):null;
 
 /* ───── เขียนข้อมูล ───── */
-const col=i=>String.fromCharCode(65+i);
-const same=(a,b)=>{const n=Math.max(a.length,b.length);for(let i=0;i<n;i++)if((a[i]??'')!==(b[i]??''))return false;return true};
-async function rowNow(kind,row){return((await jget(SH()+'/values/'+encodeURIComponent(rng(kind,`A${row}:Z${row}`))+'?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER')).values||[[]])[0]}
-async function guard(r){if(!same(await rowNow(r.kind,r.row),r.raw)){await load();throw new Error('แถวนี้ถูกแก้จากที่อื่นหลังจากเปิดหน้านี้ โหลดข้อมูลล่าสุดให้แล้ว ปิดหน้านี้แล้วเปิดรายการใหม่ก่อนแก้')}}
-async function nextRow(kind){const v=(await jget(SH()+'/values/'+encodeURIComponent(rng(kind,'A1:Z'))+'?valueRenderOption=UNFORMATTED_VALUE')).values||[];
-  let n=v.length;while(n>1&&!v[n-1].some(x=>x!==''&&x!==0))n--;return n+1}
-const batch=requests=>api(SH()+':batchUpdate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requests})});
-async function writeRow(kind,row,cells,isNew){
-  const m=meta[kind],rq=[];
-  if(row>m.rows){rq.push({appendDimension:{sheetId:m.gid,dimension:'ROWS',length:row-m.rows}});}
-  for(const h in cells){const i=m.head.indexOf(h);if(i<0){if(cells[h].userEnteredValue)throw new Error(`ชีตไม่มีคอลัมน์ “${h}”`);continue}
-    rq.push({updateCells:{start:{sheetId:m.gid,rowIndex:row-1,columnIndex:i},rows:[{values:[cells[h]]}],fields:'userEnteredValue'+(cells[h].userEnteredFormat?',userEnteredFormat.numberFormat':'')}})}
-  if(isNew&&kind==='loan'){const a=m.head.indexOf(L.prin),b=m.head.indexOf(L.int),t=m.head.indexOf(KIND.loan.amount);
-    if(a>=0&&b>=0)rq.push({updateCells:{start:{sheetId:m.gid,rowIndex:row-1,columnIndex:t},rows:[{values:[{userEnteredValue:{formulaValue:`=${col(a)}${row}+${col(b)}${row}`}}]}],fields:'userEnteredValue'}})}
-  if(rq.length)await batch(rq);m.rows=Math.max(m.rows,row)}
 async function shrink(f){
-  if(!/^image\//.test(f.type))return f;
+  if(f.type==='application/pdf')return f;
   try{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const s=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight));
     const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
     return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.86))}
   catch(e){throw new Error('เปิดรูปนี้ไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF')}}
-async function upload(kind,row,f){
-  const pdf=f.type==='application/pdf',b=await shrink(f),fn=KIND[kind].sheet+(pdf?'_Files_':'_Images');
-  if(!filesReady)await loadFiles();
-  if(!folders[fn]){const sib=Object.values(folders)[0],r=await jget(DR+'?fields=id,name,parents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fn,mimeType:'application/vnd.google-apps.folder',...(sib?.parents?{parents:sib.parents}:{})})});folders[fn]=r}
-  const t=new Date().toISOString().slice(11,19).replace(/:/g,''),name=`${row}.${pdf?PDF:IMG}.${t}.${pdf?'pdf':'jpg'}`;
-  const bd='fam'+Math.random().toString(36).slice(2),body=new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[folders[fn].id]})}\r\n--${bd}\r\nContent-Type: ${pdf?'application/pdf':'image/jpeg'}\r\n\r\n`,b,`\r\n--${bd}--`]);
-  const r=await jget('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,thumbnailLink',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body});
-  files.set(fn+'/'+name,r);return{path:fn+'/'+name,col:pdf?PDF:IMG}}
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=()=>no(new Error('อ่านไฟล์นี้ไม่ได้'));r.readAsDataURL(b)});
+async function pack(f){const pdf=f.type==='application/pdf';if(pdf&&f.size>20e6)throw new Error('ไฟล์ PDF ใหญ่เกิน 20 MB');return{type:pdf?'application/pdf':'image/jpeg',b64:await b64(await shrink(f))}}
 
 /* ───── ตรวจความเรียบร้อย ───── */
 function issues(){
@@ -276,14 +214,14 @@ const issueN=()=>{const i=issues();return new Set([...i.no,...i.lost,...i.zero,.
 /* ───── หน้าจอ ───── */
 const byDate=(a,b)=>(b.date?.k||0)-(a.date?.k||0)||b.row-a.row;
 function thumb(r){const f=fileOf(r.img)||fileOf(r.pdf);
-  return `<span class="th ${r.kind}">${f&&f.thumbnailLink?`<img loading="lazy" alt="" referrerpolicy="no-referrer" src="${esc(f.thumbnailLink)}">`:r.pdf?'PDF':r.img?'มีรูป':'ไม่มีไฟล์'}</span>`}
+  return `<span class="th ${r.kind}">${f&&f.thumbnailLink?`<img loading="lazy" alt="" referrerpolicy="no-referrer" src="${esc(f.thumbnailLink)}">`:r.pdf?'PDF':r.img?'รูป':'ไม่มีไฟล์'}</span>`}
 const rowH=r=>`<button class="row" data-open="${r.id}">${thumb(r)}<span class="t"><b>${esc(r.who)}</b><span class="small muted">${esc([r.detail,r.note].filter(Boolean).join(', ')||KIND[r.kind].name)}</span></span><span class="a num">${baht(r.amount)}<span class="small muted" style="display:block;font-weight:400">${dstr(r.date)}</span></span></button>`;
 const PAGES={home:'ภาพรวม',docs:'เอกสาร',loans:'สินเชื่อ',check:'ต้องตรวจ'};
 const page=()=>{const p=location.hash.slice(2);return PAGES[p]?p:'home'};
 function render(){
   const p=page(),n=issueN(),y=scrollY;
   $('#app').innerHTML=`${demo?'<div class="demo">กำลังดูตัวอย่างด้วยข้อมูลสมมติ ไม่มีการบันทึกลงชีตจริง</div>':''}
-  <header><div class="bar"><h1>แฟ้มเอกสาร</h1><button data-act="reload">โหลดใหม่</button><button data-act="out">${demo?'ออกจากตัวอย่าง':'ออกจากระบบ'}</button></div>
+  <header><div class="bar"><h1>แฟ้มเอกสาร</h1><button data-act="reload">โหลดใหม่</button>${demo?'<button data-act="out">ออกจากตัวอย่าง</button>':'<button data-act="device">เพิ่มเครื่อง</button>'}</div>
   <nav>${Object.entries(PAGES).map(([k,v])=>`<a href="#/${k}" ${k===p?'aria-current="page"':''}>${v}${k==='check'&&n?`<b>${n}</b>`:''}</a>`).join('')}</nav></header>
   <main>${filesErr?`<div class="err">เปิดรายชื่อไฟล์ใน Drive ไม่ได้: ${esc(filesErr)}</div>`:''}${{home,docs,loans,check}[p]()}</main><button class="fab" data-act="add">เพิ่มเอกสาร</button>`;
   scrollTo(0,y)}
@@ -352,20 +290,21 @@ function show(r){
   const rows=meta[r.kind].head.map((h,i)=>[h,r.raw[i]]).filter(([h,v])=>h&&v!==''&&v!=null&&![IMG,PDF].includes(h)&&!(h==='งวดที่'&&v===0));
   const at=[r.img,r.pdf].filter(Boolean);
   D.innerHTML=`<div class="dh"><h2>${esc(r.who)}</h2><button class="x" data-act="close">ปิด</button></div><div class="db">${at.length?at.map((p,i)=>`<div class="view" id="v${i}">กำลังเปิดไฟล์</div>`).join(''):'<div class="view">ยังไม่มีไฟล์แนบ</div>'}
-  <dl>${rows.map(([h,v])=>`<dt>${esc(lab(h))}</dt><dd>${val(h,v)}</dd>`).join('')}</dl><div class="acts"><button class="btn go" data-edit="${r.id}">แก้ไข</button>${at.map(p=>{const f=fileOf(p);return f&&f.id?`<a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${encodeURIComponent(f.id)}/view">เปิดใน Drive</a>`:''}).join('')}<button class="btn del" data-del="${r.id}">ลบรายการ</button></div><div class="err" id="de" hidden></div></div>`;
+  <dl>${rows.map(([h,v])=>`<dt>${esc(lab(h))}</dt><dd>${val(h,v)}</dd>`).join('')}</dl><div class="acts"><button class="btn go" data-edit="${r.id}">แก้ไข</button><button class="btn del" data-del="${r.id}">ลบรายการ</button></div><div class="err" id="de" hidden></div></div>`;
   open_();at.forEach((p,i)=>openFile(p,$('#v'+i)))}
 async function openFile(p,el){
   try{const f=fileOf(p);if(!f){if(!filesReady&&!demo){await loadFiles();return el.isConnected&&fileOf(p)?openFile(p,el):(el.textContent='หาไฟล์นี้ใน Drive ไม่พบ')}el.textContent='หาไฟล์นี้ใน Drive ไม่พบ';return}
-    let u=f.demo;if(!u){const b=await(await api(`${DR}/${encodeURIComponent(f.id)}?alt=media`)).blob();u=URL.createObjectURL(b);urls.push(u)}
+    let u=f.demo,ty=f.mimeType;if(!u){const d=await call('file',{path:f.path}),b=Uint8Array.from(atob(d.b64),c=>c.charCodeAt(0));ty=d.type==='application/pdf'?d.type:/^image\/(jpeg|png|gif|webp|heic|heif|bmp)$/.test(d.type)?d.type:'application/octet-stream';u=URL.createObjectURL(new Blob([b],{type:ty}));urls.push(u);
+      if(/^https:\/\/(drive|docs)\.google\.com\//.test(d.url)&&el.isConnected){const a=document.createElement('a');a.className='btn';a.style.cssText='text-decoration:none;color:inherit';a.target='_blank';a.rel='noopener';a.href=d.url;a.textContent='เปิดใน Drive';$('.acts',D)?.insertBefore(a,$('.del',D))}}
     if(!el.isConnected)return;
-    if(f.mimeType==='application/pdf'){el.innerHTML='<a class="btn go" style="text-decoration:none" target="_blank">เปิดไฟล์ PDF</a>';$('a',el).href=u}
+    if(ty==='application/pdf'){el.innerHTML='<a class="btn go" style="text-decoration:none" target="_blank">เปิดไฟล์ PDF</a>';$('a',el).href=u}
     else{const im=new Image();im.alt='รูปเอกสาร';im.src=u;im.onclick=()=>el.classList.toggle('z');im.onerror=()=>{el.textContent='แสดงรูปนี้ไม่ได้ กดเปิดใน Drive แทน'};el.replaceChildren(im)}}
   catch(e){if(el.isConnected)el.textContent=e.message}}
 
 /* ───── เพิ่มและแก้ไข ───── */
 let F=null;
 function form(r,kind){
-  F={r,kind:r?r.kind:kind||'receipt',file:null,done:null};D.className=F.kind;dirty=false;
+  F={r,kind:r?r.kind:kind||'receipt',file:null,pack:null};D.className=F.kind;dirty=false;
   const k=KIND[F.kind],g=h=>r?r.g(h):'',d=r?r.date:today(),t=today();
   const nm=(h,l)=>`<label class="f"><span>${l}</span><input data-h="${esc(h)}" data-t="n" inputmode="decimal" value="${esc(num(g(h))??'')}"></label>`;
   const tx=(h,l)=>`<label class="f"><span>${l}</span><input data-h="${esc(h)}" value="${esc(g(h))}"></label>`;
@@ -389,8 +328,8 @@ async function save(){
   const w=$(`[data-h="${k.who}"]`,D);if(!clean(w.value))return bad('ใส่ชื่อร้าน บัญชี หรือหน่วยงานก่อนบันทึก',w);
   if(!realDate(y,m,d))return bad(`เดือน${M[m-1]} ${y} ไม่มีวันที่ ${d}`,$('#dd'));
   for(const i of $$('[data-h]',D)){const v=clean(i.value);if(F.r&&i.value===i.dataset.o)continue;if(!F.r&&!v)continue;
-    if(i.dataset.t==='n'){const s=v.replace(/[฿,\s]/g,'');if(s&&!/^-?\d*\.?\d+$/.test(s))return bad('ช่องจำนวนเงินใส่ได้เฉพาะตัวเลข',i);cells[i.dataset.h]=s?{userEnteredValue:{numberValue:+s}}:{};demoV[i.dataset.h]=s?+s:''}
-    else{cells[i.dataset.h]=v?{userEnteredValue:{stringValue:v}}:{};demoV[i.dataset.h]=v}}
+    if(i.dataset.t==='n'){const s=v.replace(/[฿,\s]/g,'');if(s&&!/^-?\d*\.?\d+$/.test(s))return bad('ช่องจำนวนเงินใส่ได้เฉพาะตัวเลข',i);cells[i.dataset.h]={t:'n',v:s?+s:''};demoV[i.dataset.h]=s?+s:''}
+    else{cells[i.dataset.h]={t:'s',v};demoV[i.dataset.h]=v}}
   if(!F.r&&F.kind==='receipt'&&!cells['จำนวนเงิน'])return bad('ใส่จำนวนเงินก่อนบันทึก',$('[data-h="จำนวนเงิน"]',D));
   if(!F.r&&F.kind==='loan'&&!cells[L.prin]&&!cells[L.int])return bad('ใส่ยอดเงินต้นหรือดอกเบี้ยก่อนบันทึก',$(`[data-h="${L.prin}"]`,D));
   if(!F.r||dval()!==F.d0){cells[DATE]=dateCell({y,m,d});demoV[DATE]=`${d}/${m}/${y}`}
@@ -399,17 +338,16 @@ async function save(){
   try{
     if(demo)demoSave(demoV);
     else{
-      if(F.r)await guard(F.r);
-      if(F.file){if(!F.done)F.done=await upload(F.kind,F.r?F.r.row:await nextRow(F.kind),F.file);cells[F.done.col]={userEnteredValue:{stringValue:F.done.path}}}
-      const row=F.r?F.r.row:await nextRow(F.kind);
-      await writeRow(F.kind,row,cells,!F.r);
-      try{await load()}catch(x){busy=false;closeD(true);return toast('บันทึกแล้ว แต่โหลดรายการใหม่ไม่ได้ กดโหลดใหม่อีกครั้ง')}}
+      if(F.file&&!F.pack)F.pack=await pack(F.file);
+      const sig=JSON.stringify(cells);if(F.sig!==sig){F.sig=sig;F.rid=rnd()}
+      apply(await call('save',{rid:F.rid,kind:F.kind,row:F.r?F.r.row:0,raw:F.r?F.r.raw:null,cells,file:F.pack||null}));
+      if(F.file)loadFiles().then(()=>{if(!D.open)render()}).catch(()=>{})}
     busy=false;closeD(true);toast('บันทึกเอกสารแล้ว')}
   catch(x){busy=false;b.disabled=false;b.textContent='บันทึกเอกสาร';bad(x.message)}}
 async function del(r,btn){
   if(!confirm(`ลบ “${r.who}” วันที่ ${dstr(r.date)} ${baht(r.amount)} ออกจากชีต?\n\nรูปหรือ PDF ที่แนบไว้ยังอยู่ใน Drive`))return;
   btn.disabled=true;busy=true;
-  try{if(demo)recs=recs.filter(x=>x!==r);else{await guard(r);await batch([{deleteDimension:{range:{sheetId:meta[r.kind].gid,dimension:'ROWS',startIndex:r.row-1,endIndex:r.row}}}]);await load().catch(()=>{recs=[];toast('ลบแล้ว กดโหลดใหม่เพื่อดูรายการล่าสุด')})}
+  try{if(demo)recs=recs.filter(x=>x!==r);else{apply(await call('delete',{rid:r.rid=r.rid||rnd(),kind:r.kind,row:r.row,raw:r.raw}))}
     busy=false;closeD(true);toast('ลบรายการแล้ว')}
   catch(e){busy=false;btn.disabled=false;const x=$('#de');x.hidden=false;x.textContent=e.message}}
 function csv(){const a=filtered(),q_=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+(\.\d+)?$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
@@ -431,35 +369,54 @@ document.addEventListener('click',async e=>{
     case'more':flt.n+=100;$('#res').innerHTML=results();return;
     case'clear':Object.assign(flt,{year:'all',kind:'all',who:'',att:'',q:''});return render();
     case'reload':if(demo)return toast('ข้อมูลตัวอย่างไม่ต้องโหลดใหม่');b.disabled=true;b.textContent='กำลังโหลด';try{await load();render();toast('โหลดข้อมูลล่าสุดแล้ว')}catch(x){render();toast(x.message)}return;
-    case'out':recs=[];files=new Map();filesReady=false;if(demo){demo=false}else{setTk(null)}return gate();
+    case'device':return device();
+    case'copylink':return copy(shareUrl(),'คัดลอกลิงก์แล้ว เปิดลิงก์นี้ในเครื่องใหม่');
+    case'out':if(!demo&&!confirm('เลิกใช้แฟ้มเอกสารในเครื่องนี้? เข้าใหม่ได้ด้วยลิงก์จากเครื่องอื่น ถ้าไม่มีเครื่องอื่นเชื่อมอยู่ ให้คัดลอกลิงก์เก็บไว้ก่อน'))return;
+      if(!demo){link=null;store.set('famLink',null)}demo=false;recs=[];files=new Map();filesReady=false;if(D.open){dirty=false;D.close()}return gate();
     case'geo':b.disabled=true;return navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{b.disabled=false;const i=$(`[data-h="${GEO}"]`,D);if(i)i.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);dirty=true},()=>{b.disabled=false;toast('อ่านตำแหน่งไม่ได้ ตรวจการอนุญาตตำแหน่งของเบราว์เซอร์')},{enableHighAccuracy:true,timeout:12000}):toast('เครื่องนี้ไม่รองรับการอ่านตำแหน่ง')}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){flt.q=t.value;return redo()}if(D.contains(t)){dirty=true;total()}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='fk'){flt.kind=t.value;flt.who='';return render()}if(t.id==='fw'){flt.who=t.value;return redo()}if(t.id==='fa'){flt.att=t.value;return redo()}
   if(t.name==='kind'){const f=F.file;form(null,t.value);if(f){F.file=f;preview(f);dirty=true}return}
-  if(t.id==='file'){F.file=t.files[0]||null;F.done=null;preview(F.file)}});
+  if(t.id==='file'){F.file=t.files[0]||null;F.pack=null;F.sig=null;preview(F.file)}});
 function preview(f){const p=$('#pv');p.innerHTML='';if(!f)return;if(/^image\//.test(f.type)){const u=URL.createObjectURL(f);urls.push(u);p.innerHTML='<div class="view" style="margin-bottom:14px"><img alt="รูปที่เลือก" style="max-height:220px"></div>';$('img',p).src=u}else p.innerHTML=`<p class="small" style="margin:-6px 0 14px">เลือกแล้ว: ${esc(f.name)}</p>`}
 document.addEventListener('submit',e=>{e.preventDefault();if(D.contains(e.target)&&!busy)save()});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.parentNode?.classList?.contains('th'))e.target.replaceWith('มีรูป')},true);
 const tipOff=()=>$('.tip')?.remove();
 document.addEventListener('pointermove',tip);document.addEventListener('pointerdown',tip);addEventListener('scroll',tipOff,true);
 function tip(e){const t=e.target.closest?.('[data-tip]');tipOff();if(!t)return;const d=document.createElement('div');d.className='tip';d.innerHTML=t.dataset.tip.split('|').map(esc).join('<br>');document.body.append(d);d.style.left=Math.max(4,Math.min(innerWidth-d.offsetWidth-4,e.clientX+12))+'px';d.style.top=Math.max(4,e.clientY-d.offsetHeight-10)+'px'}
-addEventListener('hashchange',()=>{if(recs.length||demo){render();scrollTo(0,0)}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&alive()&&loadedAt&&Date.now()-loadedAt>300000&&!D.open)load().then(()=>{if(!D.open)render()}).catch(()=>{})});
+addEventListener('hashchange',()=>{if(/^#c=/.test(location.hash)){fromHash();return link?start():gate()}if(recs.length||demo){render();scrollTo(0,0)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!demo&&link&&loadedAt&&Date.now()-loadedAt>300000&&!D.open)load().then(()=>{if(!D.open)render()}).catch(()=>{})});
 
-/* ───── ประตูเข้า ───── */
+/* ───── เชื่อมครั้งแรกและเพิ่มเครื่อง ───── */
+async function copy(t,m){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';(D.open?D:document.body).append(a);a.select();document.execCommand('copy');a.remove()}toast(m)}
+function device(){
+  D.className='';dirty=false;const u=shareUrl(),c=qrcode(0,'M');c.addData(u);c.make();
+  D.innerHTML=`<div class="dh"><h2>เพิ่มเครื่อง</h2><button class="x" data-act="close">ปิด</button></div><div class="db"><p>ใช้กล้องโทรศัพท์หรือ iPad ส่องรหัสนี้ แล้วเปิดลิงก์ เครื่องนั้นจะเข้าใช้ได้ทันทีและไม่ต้องทำซ้ำ</p>
+  <div style="max-width:300px;margin:18px auto">${c.createSvgTag({scalable:true,margin:4})}</div>
+  <p class="err">ใครเปิดลิงก์นี้ได้ จะเห็นและแก้เอกสารทั้งหมดได้ อย่าส่งให้คนอื่น</p>
+  <div class="acts"><button class="btn go" data-act="copylink">คัดลอกลิงก์</button><button class="btn del" data-act="out">เลิกใช้ในเครื่องนี้</button></div></div>`;open_()}
+let code='';const getCode=()=>fetch('Code.gs',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>code=t);
 function gate(msg){
-  const ready=cfg.cid&&cfg.sid;if(ready)loadGis().catch(()=>{});
-  $('#app').innerHTML=`<div class="gate"><h2>แฟ้มเอกสาร</h2><p>${ready?'ลงชื่อเข้าใช้ด้วยบัญชี Google ที่มีสิทธิ์แก้ไขชีต':'เชื่อมกับ Google ครั้งแรก ทำตามขั้นตอนในไฟล์ README แล้ววางค่าที่ได้ตรงนี้'}</p>
-  ${ready?'<button class="btn go" id="in">เข้าสู่ระบบด้วย Google</button>':`<label class="f"><span>Client ID</span><input id="cid" placeholder="xxxx.apps.googleusercontent.com" value="${esc(cfg.cid)}"></label><label class="f"><span>ลิงก์หรือรหัส Google Sheet</span><input id="sid" value="${esc(cfg.sid)}"></label><button class="btn go" id="set">บันทึกการตั้งค่า</button>`}
-  <button class="btn" id="dm_">ดูตัวอย่างด้วยข้อมูลสมมติ</button><div class="err" ${msg?'':'hidden'}>${esc(msg||'')}</div></div>`;
+  if(link){$('#app').innerHTML=`<div class="gate"><h2>เปิดแฟ้มไม่ได้</h2><div class="err">${esc(msg||'')}</div><button class="btn go" id="again">ลองใหม่</button><button class="btn" id="forget">เชื่อมใหม่ตั้งแต่ต้น</button></div>`;
+    $('#again').onclick=start;$('#forget').onclick=()=>{if(confirm('ลบการเชื่อมต่อเดิมออกจากเครื่องนี้?')){link=null;store.set('famLink',null);gate()}};return}
+  getCode().catch(()=>{});
+  $('#app').innerHTML=`<div class="gate"><h2>เชื่อมแฟ้มเอกสาร</h2><p>ทำครั้งเดียวบนคอมพิวเตอร์ ส่วนโทรศัพท์ใช้วิธีส่องรหัสจากปุ่ม “เพิ่มเครื่อง” ทีหลัง</p>
+  <ol class="steps"><li><b>คัดลอกโค้ด แล้ววาง</b><p>กดปุ่มคัดลอก เปิด Apps Script ลบของเดิมในช่องโค้ด วาง แล้วกดรูปแผ่นดิสก์เพื่อบันทึก</p><div class="inl"><button class="btn go" id="cp">คัดลอกโค้ด</button><a class="btn" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">เปิด Apps Script</a></div></li>
+  <li><b>กด Deploy</b><p>เลือก New deployment กดรูปเฟืองเลือก Web app ตั้ง Execute as เป็น Me และ Who has access เป็น Anyone แล้วกด Deploy และอนุญาตสิทธิ์</p></li>
+  <li><b>วางลิงก์ Web app</b><input id="url" aria-label="ลิงก์ Web app" placeholder="https://script.google.com/macros/s/…/exec"><button class="btn go" id="join">เชื่อมเลย</button></li></ol>
+  <div class="err" ${msg?'':'hidden'}>${esc(msg||'')}</div><button class="btn" id="dm_">ดูตัวอย่างด้วยข้อมูลสมมติ</button></div>`;
   const er=m=>{const x=$('.gate .err');x.hidden=false;x.textContent=m};
   $('#dm_').onclick=()=>{startDemo();render()};
-  if(ready)$('#in').onclick=async e=>{e.target.disabled=true;try{await signIn();await start()}catch(x){if($('#in')){$('#in').disabled=false;er(x.message)}else gate(x.message)}};
-  else $('#set').onclick=()=>{const c=clean($('#cid').value),s=(/\/d\/([\w-]+)/.exec($('#sid').value)||[])[1]||clean($('#sid').value);
-    if(!/\.apps\.googleusercontent\.com$/.test(c))return er('Client ID ต้องลงท้ายด้วย .apps.googleusercontent.com');if(!/^[\w-]{20,}$/.test(s))return er('ลิงก์ Google Sheet ไม่ถูกต้อง');
-    cfg.cid=c;cfg.sid=s;store.set('famCid',c);store.set('famSid',s);gate()}}
+  $('#cp').onclick=async()=>{if(!code)try{await getCode()}catch(e){return er('โหลดโค้ดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่')}copy(code,'คัดลอกโค้ดแล้ว ไปวางใน Apps Script')};
+  $('#join').onclick=async e=>{const v=$('#url').value.trim(),sh=/#c=([\w-]{20,200})\.([\w-]{40,80})$/.exec(v),m=/^https:\/\/script\.google\.com\/(?:a\/(?:macros\/)?[^/]+\/)?(?:macros\/)?s\/([\w-]{20,200})\/exec/.exec(v);
+    if(!sh&&!m)return er(/\/dev$/.test(v)?'ลิงก์นี้เป็นลิงก์ทดสอบ ใช้ลิงก์ที่ลงท้ายด้วย /exec':'ลิงก์ต้องขึ้นต้นด้วย https://script.google.com และลงท้ายด้วย /exec');
+    const b=e.target;b.disabled=true;b.textContent='กำลังเชื่อม';
+    try{let l=sh?{id:sh[1],k:sh[2]}:null;
+      if(!l){let old=null;try{old=JSON.parse(store.get('famTry'))}catch(x){}l=old&&old.id===m[1]?old:{id:m[1],k:rnd()};store.set('famTry',JSON.stringify(l));await call('claim',{},l)}
+      link=l;if(!store.set('famLink',JSON.stringify(l)))toast('เบราว์เซอร์นี้ไม่ยอมจำการเชื่อมต่อ อย่าใช้โหมดไม่ระบุตัวตน');store.set('famTry',null);await start()}
+    catch(x){b.disabled=false;b.textContent='เชื่อมเลย';er(x.message)}}}
 async function start(){$('#app').innerHTML='<div class="gate"><h2>กำลังเปิดแฟ้ม</h2><p>อ่านรายการจาก Google Sheet</p></div>';try{await load();render()}catch(e){gate(e.message)}}
 
 /* ───── ข้อมูลสมมติ ───── */
@@ -478,7 +435,7 @@ function demoSave(v){const h=meta[F.kind].head,raw=F.r?[...F.r.raw]:h.map(()=>''
   if(F.file){const p='demo/'+Date.now();files.set(p,{demo:URL.createObjectURL(F.file),thumbnailLink:/^image/.test(F.file.type)?URL.createObjectURL(F.file):'',mimeType:F.file.type});raw[h.indexOf(F.file.type==='application/pdf'?PDF:IMG)]=p}
   const n=make(F.kind,raw,F.r?F.r.row:Math.max(1,...recs.filter(r=>r.kind===F.kind).map(r=>r.row))+1);recs=F.r?recs.map(r=>r===F.r?n:r):[...recs,n]}
 
-if(cfg.cid&&cfg.sid&&alive())start();else gate();
+fromHash();if(link)start();else gate();
 })();
 </script>
 </body>
